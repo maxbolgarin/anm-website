@@ -1081,15 +1081,30 @@
 }
 
 /* ─── Disabled centre in the switcher (no free spaces) ─── */
-.office-browse__chip:disabled {
+.office-browse__chip:disabled,
+.office-browse__chip.is-disabled {
   border-color: var(--color-line);
   color: var(--color-text-muted);
   cursor: default;
 }
 
-.office-browse__chip:disabled .office-browse__chip-count {
+.office-browse__chip:disabled .office-browse__chip-count,
+.office-browse__chip.is-disabled .office-browse__chip-count {
   color: var(--color-text-muted);
   opacity: 0.7;
+}
+
+/* In link mode the chips are <a>/<span>, not buttons */
+a.office-browse__chip {
+  text-decoration: none;
+}
+
+.office-browse__chip.is-disabled:hover {
+  border-color: var(--color-line);
+}
+
+.office-note__cta {
+  margin-top: var(--space-lg);
 }
 
 /* ─── Note shown when nothing is free ─── */

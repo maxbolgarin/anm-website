@@ -62,6 +62,15 @@ const typicalOfficesEn = [
 
 const typicalOffices = isEn ? typicalOfficesEn : typicalOfficesRu;
 
+const prefix = isEn ? '/en' : '';
+const centres = allBuildings.map((b) => ({
+  slug: b.slug,
+  name: isEn
+    ? (getBuildingEnBySlug(b.slug)?.fullName ?? b.slug)
+    : (b.slug === 'fidel' ? 'Бизнес-лофт Фидель' : 'БЦ АНМ'),
+  href: withBase(`${prefix}/buildings/${b.slug}/offices/`),
+}));
+
 const typicalOfficesWithBase = typicalOffices.map((office) => ({
   ...office,
   planImage: withBase(office.planImage),
@@ -76,6 +85,7 @@ const typicalOfficesWithBase = typicalOffices.map((office) => ({
   contactEmail="arenda@ukanm.ru"
   typicalOffices={typicalOfficesWithBase}
   locale={locale}
-  buildings={allBuildings.map((b) => ({ slug: b.slug, name: isEn ? (getBuildingEnBySlug(b.slug)?.fullName ?? b.slug) : (b.slug === 'fidel' ? 'Бизнес-лофт Фидель' : 'БЦ АНМ') }))}
+  buildings={centres}
+  allOfficesUrl={withBase(`${prefix}/arenda/`)}
   initialOffices={officesData as any}
 />

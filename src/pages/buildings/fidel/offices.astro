@@ -1,8 +1,7 @@
 ---
 import BuildingLayout from '@layouts/BuildingLayout.astro';
 import PageHeader from '@components/PageHeader.astro';
-import OfficeFilter from '@components/islands/OfficeFilter';
-import '@components/islands/OfficeFilter.css';
+import OfficeFilterIsland from '@components/OfficeFilterIsland.astro';
 import ContactCTA from '@components/ContactCTA.astro';
 import { getBuildingBySlug } from '@data/buildings';
 import { withBase } from '@utils/withBase';
@@ -36,15 +35,7 @@ const typicalOffices = [
   <section class="offices-section">
     <div class="container">
 
-      <OfficeFilter
-        client:visible
-        buildingSlug="fidel"
-        contactPhone="+7 (812) 336-55-64"
-        contactEmail="arenda@ukanm.ru"
-        typicalOffices={typicalOffices}
-        otherBuildingName="БЦ АНМ"
-        otherBuildingOfficesUrl={withBase('/buildings/anm/offices/')}
-      />
+      <OfficeFilterIsland buildingSlug="fidel" />
     </div>
   </section>
 

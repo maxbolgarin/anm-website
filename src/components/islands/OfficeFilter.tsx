@@ -54,8 +54,12 @@ interface OfficeFilterProps {
   otherBuildingOfficesUrl?: string;
   /** Offices baked in at build time so listings are in the static HTML (SEO); refreshed from offices.json on the client */
   initialOffices?: Office[];
-  /** Every business centre, so the switcher can show one with no free spaces as a disabled "0" */
-  buildings?: { slug: string; name: string }[];
+  /** Every business centre, so the switcher can show one with no free spaces as a disabled "0".
+   *  `href` turns the switcher into links — used on the per-building listings, where
+   *  switching centre means navigating to that centre's page. */
+  buildings?: { slug: string; name: string; href?: string }[];
+  /** Target of the "All" chip when the switcher is in link mode (the /arenda/ listing) */
+  allOfficesUrl?: string;
 }
 
 function scopeOffices(data: Office[], buildingSlug?: string): Office[] {
@@ -67,6 +71,15 @@ function rangeOf(list: Office[], key: 'area' | 'pricePerSqm', fallback: [number,
   if (list.length === 0) return fallback;
   const values = list.map((o) => o[key]);
   return [Math.min(...values), Math.max(...values)];
+}
+
+/** 1 помещение / 2–4 помещения / 5+ помещений */
+function ruSpaces(n: number): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${n} помещение`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} помещения`;
+  return `${n} помещений`;
 }
 
 function formatNumber(n: number): string {
@@ -83,6 +96,7 @@ export default function OfficeFilter({
   otherBuildingOfficesUrl,
   initialOffices,
   buildings = [],
+  allOfficesUrl,
 }: OfficeFilterProps) {
   const isEn = locale === 'en';
   const officesDataUrl = withBase('/data/offices.json');
@@ -92,6 +106,11 @@ export default function OfficeFilter({
   const [initPriceMin, initPriceMax] = rangeOf(initialScoped, 'pricePerSqm', [0, 5000]);
 
   const [offices, setOffices] = useState<Office[]>(initialScoped);
+  /** Every free office across both centres — the switcher counts come from here,
+   *  so a scoped page can still say how many are free at the other centre. */
+  const [allOffices, setAllOffices] = useState<Office[]>(
+    initialOffices ? scopeOffices(initialOffices) : []
+  );
   const [loading, setLoading] = useState(!initialOffices);
 
   const [selectedBuilding, setSelectedBuilding] = useState<string>('all');
@@ -111,6 +130,7 @@ export default function OfficeFilter({
       .then((data: Office[]) => {
         const scoped = scopeOffices(data, buildingSlug);
         setOffices(scoped);
+        setAllOffices(scopeOffices(data));
 
         if (scoped.length > 0) {
           const [aMin, aMax] = rangeOf(scoped, 'area', [0, 1000]);
@@ -165,17 +185,52 @@ export default function OfficeFilter({
   }
 
   // ─── Switcher data: every business centre, with its number of free spaces ───
+  const countSource = allOffices.length ? allOffices : offices;
   const counts = new Map<string, number>();
-  offices.forEach((o) => counts.set(o.buildingSlug, (counts.get(o.buildingSlug) ?? 0) + 1));
+  countSource.forEach((o) => counts.set(o.buildingSlug, (counts.get(o.buildingSlug) ?? 0) + 1));
 
   const centres = (buildings.length
     ? buildings
-    : [...new Map(offices.map((o) => [o.buildingSlug, { slug: o.buildingSlug, name: o.buildingName }])).values()]
+    : [...new Map(countSource.map((o) => [o.buildingSlug, { slug: o.buildingSlug, name: o.buildingName }])).values()]
   ).map((b) => ({ ...b, count: counts.get(b.slug) ?? 0 }));
+
+  const linkMode = Boolean(buildingSlug && allOfficesUrl && centres.some((c) => c.href));
+  const allCount = countSource.length;
 
   const telHref = `tel:${contactPhone.replace(/[\s()-]/g, '')}`;
 
-  const switcher = (!buildingSlug && centres.length > 1) ? (
+  const switcherLabel = isEn ? 'Business centre' : 'Бизнес-центр';
+  const noneLabel = isEn ? 'No free spaces at the moment' : 'Сейчас свободных помещений нет';
+
+  /* Scoped page: the chips navigate between the two centres and the full listing. */
+  const linkSwitcher = linkMode ? (
+    <div className="office-browse__switch" role="group" aria-label={switcherLabel}>
+      <a className="office-browse__chip" href={allOfficesUrl}>
+        {isEn ? 'All' : 'Все'}<span className="office-browse__chip-count">{allCount}</span>
+      </a>
+      {centres.map((b) => {
+        const isCurrent = b.slug === buildingSlug;
+        const label = (
+          <>{b.name}<span className="office-browse__chip-count">{b.count}</span></>
+        );
+        if (isCurrent) {
+          return (
+            <span key={b.slug} className="office-browse__chip is-active" aria-current="page">{label}</span>
+          );
+        }
+        if (b.count === 0 || !b.href) {
+          return (
+            <span key={b.slug} className="office-browse__chip is-disabled" title={noneLabel}>{label}</span>
+          );
+        }
+        return (
+          <a key={b.slug} className="office-browse__chip" href={b.href}>{label}</a>
+        );
+      })}
+    </div>
+  ) : null;
+
+  const switcher = linkMode ? linkSwitcher : (!buildingSlug && centres.length > 1) ? (
     <div className="office-browse__switch" role="group" aria-label={isEn ? 'Business centre' : 'Бизнес-центр'}>
       <button
         type="button"
@@ -192,7 +247,7 @@ export default function OfficeFilter({
           className={`office-browse__chip${selectedBuilding === b.slug ? ' is-active' : ''}`}
           onClick={() => { setSelectedBuilding(b.slug); setCurrentIndex(0); }}
           disabled={b.count === 0}
-          title={b.count === 0 ? (isEn ? 'No free spaces at the moment' : 'Сейчас свободных помещений нет') : undefined}
+          title={b.count === 0 ? noneLabel : undefined}
         >
           {b.name}<span className="office-browse__chip-count">{b.count}</span>
         </button>
@@ -200,20 +255,34 @@ export default function OfficeFilter({
     </div>
   ) : null;
 
-  // ─── Nothing free anywhere ───
+  // ─── Nothing free here (or anywhere) ───
   if (offices.length === 0) {
+    /* On a page scoped to one centre, the other centre may still have space —
+       then the note points there instead of saying everything is let. */
+    const elsewhere = linkMode ? centres.find((c) => c.slug !== buildingSlug && c.count > 0 && c.href) : undefined;
     return (
       <div className="office-filter">
         <div className="office-browse">{switcher}</div>
         <div className="office-note">
           <h2 className="office-note__title">
-            {isEn ? 'All spaces are currently let' : 'Сейчас все помещения заняты'}
+            {elsewhere
+              ? (isEn ? 'No free spaces in this building right now' : 'В этом здании сейчас нет свободных помещений')
+              : (isEn ? 'All spaces are currently let' : 'Сейчас все помещения заняты')}
           </h2>
           <p className="office-note__text">
-            {isEn
+            {elsewhere
+              ? (isEn
+                  ? `${elsewhere.count} ${elsewhere.count === 1 ? 'space is' : 'spaces are'} free in ${elsewhere.name}, on the same territory. Or call the leasing department and we will add you to the waiting list for this building.`
+                  : `В ${elsewhere.name} на той же территории свободно ${ruSpaces(elsewhere.count)}. Или позвоните в коммерческий отдел — внесём вас в лист ожидания по этому зданию.`)
+              : (isEn
               ? 'Call the leasing department — we will tell you what is coming up for renewal and add you to the waiting list.'
-              : 'Позвоните в коммерческий отдел — расскажем, что освобождается в ближайшее время, и внесём вас в лист ожидания.'}
+              : 'Позвоните в коммерческий отдел — расскажем, что освобождается в ближайшее время, и внесём вас в лист ожидания.')}
           </p>
+          {elsewhere && (
+            <a className="btn btn--primary office-note__cta" href={elsewhere.href}>
+              {isEn ? `See spaces in ${elsewhere.name}` : `Смотреть помещения в ${elsewhere.name}`}
+            </a>
+          )}
           <div className="office-note__contacts">
             <a href={telHref} className="office-note__phone">{contactPhone}</a>
             <a href={`mailto:${contactEmail}`} className="office-note__email">{contactEmail}</a>
