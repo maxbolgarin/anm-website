@@ -1,8 +1,20 @@
 ---
+/**
+ * Contacts + how to get here.
+ * `variant="routes"` renders only the directions half, for pages that already
+ * carry the phone numbers elsewhere (the footer, a contacts block above).
+ */
 import { contactInfo } from '@data/navigation';
 import { buildings } from '@data/buildings';
 import { getLocaleFromPath } from '@utils/locale';
 import { getBuildingEnBySlug } from '@data/buildings-en';
+
+interface Props {
+  variant?: 'full' | 'routes';
+}
+
+const { variant = 'full' } = Astro.props;
+const routesOnly = variant === 'routes';
 
 const currentPath = Astro.url.pathname;
 const locale = getLocaleFromPath(currentPath);
@@ -52,25 +64,29 @@ const t = isEn
     };
 ---
 
-<section class="loc section" aria-labelledby="loc-title">
+<section class:list={['loc', { section: !routesOnly, 'loc--routes': routesOnly }]} aria-labelledby={routesOnly ? 'loc-sub-title' : 'loc-title'}>
   <div class="container">
     <div class="loc__grid">
-      <div class="loc__head" data-reveal>
-        <span class="eyebrow">{t.eyebrow}</span>
-        <h2 class="loc__title" id="loc-title">{t.title}</h2>
-      </div>
+      {!routesOnly && (
+        <div class="loc__head" data-reveal>
+          <span class="eyebrow">{t.eyebrow}</span>
+          <h2 class="loc__title" id="loc-title">{t.title}</h2>
+        </div>
+      )}
 
-      <dl class="loc__rows" data-reveal>
-        {t.rows.map((r) => (
-          <div class="loc__row">
-            <dt>{r.label}</dt>
-            <dd><a href={r.href}>{r.value}</a></dd>
-          </div>
-        ))}
-      </dl>
+      {!routesOnly && (
+        <dl class="loc__rows" data-reveal>
+          {t.rows.map((r) => (
+            <div class="loc__row">
+              <dt>{r.label}</dt>
+              <dd><a href={r.href}>{r.value}</a></dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       <div class="loc__where" data-reveal style="--reveal-delay: 100ms">
-        <h3 class="loc__subtitle">{t.getHere}</h3>
+        <h3 class="loc__subtitle" id="loc-sub-title">{t.getHere}</h3>
         <p class="loc__metro">
           <span class="loc__metro-dot" aria-hidden="true"></span>
           <span>{isEn ? 'Metro' : 'м.'} {t.metro}</span>
@@ -96,6 +112,57 @@ const t = isEn
 </section>
 
 <style>
+  /* Embedded under a map: no section padding, and the two halves sit side by side */
+  .loc--routes .loc__grid {
+    row-gap: var(--space-xl);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .loc--routes .loc__where {
+    grid-column: 1 / 13;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    /* the three text lines are separate grid items — spacing comes from their
+       own margins so they read as one paragraph block, not three rows */
+    row-gap: 0;
+  }
+
+  .loc--routes .loc__subtitle {
+    grid-column: 1 / 4;
+  }
+
+  .loc--routes .loc__metro,
+  .loc--routes .loc__address,
+  .loc--routes .loc__directions {
+    grid-column: 4 / 9;
+  }
+
+  .loc--routes .loc__address {
+    margin-top: 0.6rem;
+  }
+
+  .loc--routes .loc__directions {
+    margin-top: 1rem;
+  }
+
+  .loc--routes .loc__routes {
+    grid-column: 9 / 13;
+    grid-row: 1 / span 3;
+    align-self: start;
+    margin-top: 0;
+  }
+
+  @media (max-width: 1023px) {
+    .loc--routes .loc__subtitle,
+    .loc--routes .loc__metro,
+    .loc--routes .loc__address,
+    .loc--routes .loc__directions,
+    .loc--routes .loc__routes {
+      grid-column: 1 / 13;
+    }
+  }
+
   .loc__grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
