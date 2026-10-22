@@ -22,11 +22,14 @@ import LocationContacts from '@components/LocationContacts.astro';
 import ContactCTA from '@components/ContactCTA.astro';
 import DemoSwitch from '@components/DemoSwitch.astro';
 import { buildings } from '@data/buildings';
+import { absoluteUrl } from '@utils/seo';
 
 const t = {
-  title: 'О компании АНМ — девелопмент и управление недвижимостью в Санкт-Петербурге',
+  /* The merged page inherits two intents — «о компании» and «локация/офисы
+     у Елизаровской» — so the title has to carry both without reading as spam. */
+  title: 'О компании и территория АНМ — бизнес-центры у м. Елизаровская | Александро-Невская Мануфактура',
   description:
-    'АНМ — девелоперская и управляющая компания с 20-летним опытом: два бизнес-центра на Неве у метро Елизаровская, 21 376 м² под управлением и более 80 компаний-арендаторов.',
+    'АНМ — девелоперская и управляющая компания с 20-летним опытом. Два бизнес-центра на набережной Невы в 9 минутах от метро Елизаровская: 21 376 м² под управлением, 328 машиномест, более 80 компаний-арендаторов. История территории с 1837 года.',
   crumbs: [{ label: 'Главная', href: '/' }, { label: 'О компании' }],
   eyebrow: 'О компании',
   h1: 'Александро-Невская Мануфактура',
@@ -50,9 +53,16 @@ const t = {
   cityEyebrow: 'Локация',
   cityTitle: 'На карте Санкт-Петербурга',
   cityText:
-    'Невский район, набережная Невы, 9 минут пешком от метро «Елизаровская». 328 машиномест, кафе и столовые, фитнес-студия и круглосуточный доступ — всё на одной территории.',
+    'Невский район, набережная Невы, 9 минут пешком от метро «Елизаровская». Два бизнес-центра, собственный паркинг и вся инфраструктура — на одной закрытой территории.',
+  cityFacts: [
+    { value: '9 мин', label: 'пешком от м. Елизаровская' },
+    { value: '328', label: 'машиномест на территории' },
+    { value: '24/7', label: 'доступ и охрана' },
+  ],
   historyEyebrow: 'История',
   historyTitle: 'От текстильной фабрики до делового квартала',
+  historyLead:
+    'Территория работает с 1837 года. Мы сохранили корпуса ткацкой фабрики Паля и дали им новую функцию — не снесли и построили заново, а продолжили. Этот подход определяет и то, как мы управляем зданиями сегодня.',
   events: [
     { year: '1837', title: 'Основание фабрики', description: 'На территории нынешнего имущественного комплекса основана ситце-печатная фабрика Паля — одно из крупнейших текстильных производств Санкт-Петербурга.' },
     { year: '1855', title: 'Строительство главного здания', description: 'Построено здание нынешнего бизнес-лофта «Фидель» (литер А, корп. 3) как часть производственных помещений ткацкой фабрики Паля.' },
@@ -110,9 +120,52 @@ const mapMarkers = buildings.map((b) => ({
 }));
 
 const mapHref = 'https://yandex.ru/maps/?pt=30.4295,59.9010&z=16';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'О компании «Александро-Невская Мануфактура»',
+    description: t.description,
+    url: absoluteUrl('/about/'),
+    mainEntity: { '@id': `${absoluteUrl('/')}#organization` },
+    about: { '@id': `${absoluteUrl('/')}#organization` },
+    inLanguage: 'ru-RU',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Place',
+    name: 'Территория Александро-Невской Мануфактуры',
+    description:
+      'Деловой квартал на набережной Невы: два бизнес-центра, 328 машиномест, кафе и столовые, фитнес-студия, круглосуточная охрана. 9 минут пешком от метро «Елизаровская».',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'пр. Обуховской Обороны, 70',
+      addressLocality: 'Санкт-Петербург',
+      addressRegion: 'Санкт-Петербург',
+      postalCode: '192029',
+      addressCountry: 'RU',
+    },
+    geo: { '@type': 'GeoCoordinates', latitude: 59.9010, longitude: 30.4295 },
+    hasMap: mapHref,
+    publicAccess: true,
+    amenityFeature: [
+      { '@type': 'LocationFeatureSpecification', name: 'Паркинг', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Кафе и столовые', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Фитнес-студия', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Круглосуточная охрана', value: true },
+    ],
+    containsPlace: buildings.map((b) => ({
+      '@type': 'Place',
+      name: `Бизнес-центр ${b.name}`,
+      address: { '@type': 'PostalAddress', streetAddress: b.shortAddress, addressLocality: 'Санкт-Петербург', addressCountry: 'RU' },
+      geo: { '@type': 'GeoCoordinates', latitude: b.coordinates.lat, longitude: b.coordinates.lng },
+    })),
+  },
+];
 ---
 
-<BaseLayout title={t.title} description={t.description} ogImage="/images/v2/territory-aerial.jpg" noindex>
+<BaseLayout title={t.title} description={t.description} ogImage="/images/v2/territory-aerial.jpg" jsonLd={jsonLd} noindex>
   <PageHeader
     breadcrumbs={t.crumbs}
     eyebrow={t.eyebrow}
@@ -160,7 +213,7 @@ const mapHref = 'https://yandex.ru/maps/?pt=30.4295,59.9010&z=16';
     </div>
   </section>
 
-  <section class="section city" aria-labelledby="city-title">
+  <section class="section section--warm city" aria-labelledby="city-title">
     <div class="container">
       <div class="city__head" data-reveal>
         <div>
@@ -169,9 +222,17 @@ const mapHref = 'https://yandex.ru/maps/?pt=30.4295,59.9010&z=16';
         </div>
         <p>{t.cityText}</p>
       </div>
+      <dl class="city__facts" data-reveal style="--reveal-delay: 100ms">
+        {t.cityFacts.map((f) => (
+          <div class="city__fact">
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
-    <div class="container-wide">
-      <InteractiveMapIsland markers={mapMarkers} center={{ lat: 59.9010, lng: 30.4295 }} zoom={15} height="480px" />
+    <div class="container-wide city__map">
+      <InteractiveMapIsland markers={mapMarkers} center={{ lat: 59.9010, lng: 30.4295 }} zoom={15} height="520px" />
     </div>
   </section>
 
@@ -179,11 +240,14 @@ const mapHref = 'https://yandex.ru/maps/?pt=30.4295,59.9010&z=16';
 
   <TrustSection locale="ru" />
 
-  <section class="section history" id="history" aria-labelledby="history-title">
+  <section class="section section--warm history" id="history" aria-labelledby="history-title">
     <div class="container">
       <div class="history__head" data-reveal>
-        <span class="eyebrow">{t.historyEyebrow}</span>
-        <h2 id="history-title">{t.historyTitle}</h2>
+        <div>
+          <span class="eyebrow">{t.historyEyebrow}</span>
+          <h2 id="history-title">{t.historyTitle}</h2>
+        </div>
+        <p class="history__lead">{t.historyLead}</p>
       </div>
       <ol class="timeline">
         {t.events.map((e, i) => (
@@ -273,17 +337,21 @@ const mapHref = 'https://yandex.ru/maps/?pt=30.4295,59.9010&z=16';
     row-gap: var(--space-2xl);
   }
 
+  .about-intro {
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+  }
+
   .about-intro__main {
-    grid-column: 1 / 6;
+    grid-column: 1 / 7;
   }
 
   .about-intro__main h2 {
     font-size: var(--text-h2);
-    max-width: 14ch;
+    max-width: 22ch;
   }
 
   .about-intro__text {
-    grid-column: 7 / 13;
+    grid-column: 8 / 13;
   }
 
   .about-intro__text p {
@@ -350,8 +418,46 @@ const mapHref = 'https://yandex.ru/maps/?pt=30.4295,59.9010&z=16';
     color: var(--color-text-secondary);
   }
 
+  .city__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--grid-gap);
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .city__fact {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--color-line-strong);
+  }
+
+  .city__fact dd {
+    margin: 0;
+    font-size: clamp(2rem, 3.4vw, 3.25rem);
+    font-weight: var(--weight-thin);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--color-ink);
+  }
+
+  .city__fact dt {
+    font-size: var(--text-caption);
+    color: var(--color-text-muted);
+  }
+
   .history__head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    row-gap: var(--space-lg);
+    align-items: end;
     margin-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .history__head > div {
+    grid-column: 1 / 7;
   }
 
   .history__head .eyebrow {
@@ -359,8 +465,22 @@ const mapHref = 'https://yandex.ru/maps/?pt=30.4295,59.9010&z=16';
   }
 
   .history__head h2 {
-    max-width: 20ch;
+    max-width: 18ch;
     font-size: var(--text-h2);
+  }
+
+  .history__lead {
+    grid-column: 8 / 13;
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: 1.8;
+    color: var(--color-text-secondary);
+  }
+
+  /* On the warm band the hairlines need a touch more contrast */
+  .history .timeline,
+  .history .timeline__item {
+    border-color: var(--color-line-strong);
   }
 
   .timeline {
@@ -372,13 +492,17 @@ const mapHref = 'https://yandex.ru/maps/?pt=30.4295,59.9010&z=16';
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--grid-gap);
+    /* year and copy start together at the top; only the photo centres, so the
+       row reads as one band without a void under the shorter column */
     align-items: start;
-    padding-block: clamp(2rem, 4vw, 3.25rem);
+    padding-block: clamp(1.75rem, 3vw, 2.5rem);
     border-bottom: 1px solid var(--color-line);
   }
 
   .timeline__year {
     grid-column: 1 / 3;
+    /* optically level with the cap height of the title beside it */
+    padding-top: 0.15em;
     font-size: clamp(1.5rem, 2.4vw, 2.25rem);
     font-weight: var(--weight-thin);
     letter-spacing: -0.03em;
@@ -387,7 +511,7 @@ const mapHref = 'https://yandex.ru/maps/?pt=30.4295,59.9010&z=16';
   }
 
   .timeline__body {
-    grid-column: 3 / 9;
+    grid-column: 3 / 8;
   }
 
   .timeline__title {
@@ -404,8 +528,9 @@ const mapHref = 'https://yandex.ru/maps/?pt=30.4295,59.9010&z=16';
   }
 
   .timeline__media {
-    grid-column: 10 / 13;
-    aspect-ratio: 4 / 3;
+    grid-column: 9 / 13;
+    align-self: center;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
   }
 
@@ -420,8 +545,28 @@ const mapHref = 'https://yandex.ru/maps/?pt=30.4295,59.9010&z=16';
     .about-intro__main,
     .about-intro__text,
     .city__head > div,
-    .city__head p {
+    .city__head p,
+    .history__head > div,
+    .history__lead {
       grid-column: 1 / 13;
+    }
+
+    .city__facts {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .city__fact {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-block: 0.9rem;
+      border-top: 0;
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .city__fact dd {
+      font-size: clamp(1.5rem, 6vw, 2rem);
     }
 
     .timeline__year {
