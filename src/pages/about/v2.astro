@@ -227,7 +227,7 @@ const jsonLd = [
 
   <ManagementServices locale="ru" />
 
-  <TrustSection locale="ru" />
+  <TrustSection locale="ru" tone="dark" />
 
   <section class="section section--warm history" id="history" aria-labelledby="history-title">
     <div class="container">
@@ -241,13 +241,13 @@ const jsonLd = [
       <ol class="timeline">
         {t.events.map((e, i) => (
           <li class="timeline__item" data-reveal>
-            <span class="timeline__year">{e.year}</span>
             <div class="timeline__body">
+              <span class="timeline__year">{e.year}</span>
               <h3 class="timeline__title">{e.title}</h3>
               <p class="timeline__desc">{e.description}</p>
             </div>
             <div class="timeline__media" style={timelineImages[i]?.focus ? `--focus: ${timelineImages[i].focus}` : undefined}>
-              <Img src={timelineImages[i].src} alt={e.title} sizes="(min-width: 1024px) 30vw, 100vw" />
+              <Img src={timelineImages[i].src} alt={e.title} sizes="(min-width: 1024px) 38vw, 100vw" />
             </div>
           </li>
         ))}
@@ -407,6 +407,11 @@ const jsonLd = [
     color: var(--color-text-muted);
   }
 
+  /* two dark bands in a row read as one chapter — drop the doubled padding */
+  :global(.mgmt) + :global(.trust--dark) {
+    padding-top: 0;
+  }
+
   .history__head {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -445,53 +450,82 @@ const jsonLd = [
 
   .timeline {
     list-style: none;
-    border-top: 1px solid var(--color-line-strong);
   }
 
+  /* Milestones alternate sides and sit at different heights, so the eye moves
+     diagonally down the page instead of reading a table of rows. */
   .timeline__item {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--grid-gap);
-    /* year and copy start together at the top; only the photo centres, so the
-       row reads as one band without a void under the shorter column */
-    align-items: start;
-    padding-block: clamp(1.75rem, 3vw, 2.5rem);
-    border-bottom: 1px solid var(--color-line);
+    align-items: center;
+  }
+
+  .timeline__item + .timeline__item {
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .timeline__item:nth-child(odd) .timeline__body {
+    grid-column: 1 / 6;
+  }
+
+  .timeline__item:nth-child(odd) .timeline__media {
+    grid-column: 7 / 13;
+  }
+
+  .timeline__item:nth-child(even) .timeline__media {
+    grid-column: 1 / 7;
+    grid-row: 1;
+  }
+
+  .timeline__item:nth-child(even) .timeline__body {
+    grid-column: 8 / 13;
+    grid-row: 1;
+  }
+
+  /* the stagger: every second pair steps further down */
+  .timeline__item:nth-child(4n + 2) {
+    margin-left: clamp(0rem, 2vw, 2.5rem);
+  }
+
+  .timeline__item:nth-child(4n + 3) {
+    margin-right: clamp(0rem, 2vw, 2.5rem);
   }
 
   .timeline__year {
-    grid-column: 1 / 3;
-    /* optically level with the cap height of the title beside it */
-    padding-top: 0.15em;
-    font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+    display: block;
+    margin-bottom: 0.9rem;
+    font-size: clamp(2.5rem, 4.5vw, 4rem);
     font-weight: var(--weight-thin);
-    letter-spacing: -0.03em;
+    letter-spacing: -0.04em;
     line-height: 1;
     color: var(--color-cta);
   }
 
-  .timeline__body {
-    grid-column: 3 / 8;
-  }
-
   .timeline__title {
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.9rem;
     font-size: var(--text-h3);
     font-weight: var(--weight-light);
+    letter-spacing: -0.02em;
   }
 
   .timeline__desc {
-    max-width: 52ch;
+    max-width: 46ch;
     font-size: var(--text-small);
-    line-height: 1.75;
+    line-height: 1.8;
     color: var(--color-text-secondary);
   }
 
   .timeline__media {
-    grid-column: 9 / 13;
-    align-self: center;
-    aspect-ratio: 3 / 2;
     overflow: hidden;
+  }
+
+  .timeline__item:nth-child(odd) .timeline__media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .timeline__item:nth-child(even) .timeline__media {
+    aspect-ratio: 3 / 2;
   }
 
   .timeline__media :global(img) {
@@ -529,17 +563,21 @@ const jsonLd = [
       font-size: clamp(1.5rem, 6vw, 2rem);
     }
 
-    .timeline__year {
-      grid-column: 1 / 13;
-      margin-bottom: 0.75rem;
+    .timeline__item,
+    .timeline__item:nth-child(4n + 2),
+    .timeline__item:nth-child(4n + 3) {
+      margin-inline: 0;
     }
 
-    .timeline__body {
+    .timeline__item:nth-child(odd) .timeline__body,
+    .timeline__item:nth-child(even) .timeline__body,
+    .timeline__item:nth-child(odd) .timeline__media,
+    .timeline__item:nth-child(even) .timeline__media {
       grid-column: 1 / 13;
+      grid-row: auto;
     }
 
-    .timeline__media {
-      grid-column: 1 / 13;
+    .timeline__item .timeline__media {
       margin-top: 1.5rem;
       aspect-ratio: 16 / 9;
     }

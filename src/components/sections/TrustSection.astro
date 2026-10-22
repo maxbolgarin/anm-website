@@ -7,9 +7,12 @@ import type { Locale } from '@utils/locale';
 
 interface Props {
   locale: Locale;
+  /** Dark band — used when the section continues the management-services chapter */
+  tone?: 'light' | 'dark';
 }
 
-const { locale } = Astro.props;
+const { locale, tone = 'light' } = Astro.props;
+const isDark = tone === 'dark';
 const isEn = locale === 'en';
 
 const t = isEn
@@ -43,7 +46,7 @@ const tenants = [
 ];
 ---
 
-<section class="trust section" aria-labelledby="trust-title">
+<section class:list={['trust', 'section', { 'section--dark': isDark, 'trust--dark': isDark }]} aria-labelledby="trust-title">
   <div class="container">
     <div class="trust__head">
       <div data-reveal>
@@ -71,6 +74,41 @@ const tenants = [
 </section>
 
 <style>
+  /* ── Dark variant: continues the management-services band ── */
+  .trust--dark .trust__stat {
+    border-top-color: rgba(255, 255, 255, 0.22);
+  }
+
+  .trust--dark .trust__stat dd {
+    color: #fff;
+  }
+
+  .trust--dark .trust__stat dt,
+  .trust--dark .eyebrow {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .trust--dark .trust__logos {
+    border-top-color: rgba(255, 255, 255, 0.16);
+    border-left-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .trust--dark .trust__logo {
+    border-right-color: rgba(255, 255, 255, 0.16);
+    border-bottom-color: rgba(255, 255, 255, 0.16);
+  }
+
+  /* the marks are dark artwork — knock them out to white on the black band */
+  .trust--dark .trust__logo img {
+    filter: brightness(0) invert(1);
+    opacity: 0.7;
+  }
+
+  .trust--dark .trust__logo:hover img {
+    filter: brightness(0) invert(1);
+    opacity: 1;
+  }
+
   .trust__head {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
