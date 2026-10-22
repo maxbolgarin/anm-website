@@ -35,14 +35,16 @@ const t = isEn
       ],
     };
 
+/* `scale` evens out the marks optically — the artwork files carry very
+   different amounts of padding, so a single box size reads as uneven weight. */
 const tenants = [
-  { name: 'Ренессанс страхование', logo: '/companies/1.svg' },
-  { name: 'ЮЕ ТЕХ', logo: '/companies/2.svg' },
-  { name: 'Элита', logo: '/companies/3.svg' },
+  { name: 'Ренессанс страхование', logo: '/companies/1.svg', scale: 1.38 },
+  { name: 'ЮЕ ТЕХ', logo: '/companies/2.svg', scale: 1.35 },
+  { name: 'Элита', logo: '/companies/3.svg', scale: 0.76 },
   { name: 'Silmar Group', logo: '/companies/4.svg' },
   { name: 'Progress', logo: '/companies/5.png' },
   { name: 'Lichi', logo: '/companies/6.png' },
-  { name: 'Marstar', logo: '/companies/marstar.png' },
+  { name: 'Marstar', logo: '/companies/marstar.png', scale: 1.3 },
 ];
 ---
 
@@ -65,7 +67,7 @@ const tenants = [
 
     <ul class="trust__logos" data-reveal>
       {tenants.map((c) => (
-        <li class="trust__logo">
+        <li class="trust__logo" style={c.scale ? `--logo-scale: ${c.scale}` : undefined}>
           <img src={withBase(c.logo)} alt={c.name} loading="lazy" decoding="async" />
         </li>
       ))}
@@ -166,6 +168,7 @@ const tenants = [
     width: 100%;
     height: 100%;
     object-fit: contain;
+    transform: scale(var(--logo-scale, 1));
     filter: grayscale(1);
     opacity: 0.75;
     transition: filter var(--transition-base), opacity var(--transition-base);

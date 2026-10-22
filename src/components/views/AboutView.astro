@@ -8,15 +8,16 @@ import Img from '@components/Img.astro';
 import TrustSection from '@components/sections/TrustSection.astro';
 import ManagementServices from '@components/sections/ManagementServices.astro';
 import ContactCTA from '@components/ContactCTA.astro';
-import DemoSwitch from '@components/DemoSwitch.astro';
 import { withBase } from '@utils/withBase';
 import type { Locale } from '@utils/locale';
 
 interface Props {
   locale: Locale;
+  /** The comparison copy at /about/v1/ must not compete with /about/ */
+  noindex?: boolean;
 }
 
-const { locale } = Astro.props;
+const { locale, noindex } = Astro.props;
 const isEn = locale === 'en';
 const prefix = isEn ? '/en' : '';
 
@@ -77,7 +78,7 @@ const t = isEn
     };
 ---
 
-<BaseLayout title={t.title} description={t.description} ogImage="/images/v2/territory-aerial.jpg">
+<BaseLayout title={t.title} description={t.description} noindex={noindex} ogImage="/images/v2/territory-aerial.jpg">
   <PageHeader breadcrumbs={t.crumbs} eyebrow={t.eyebrow} title={t.h1} lead={t.lead} leadTail={t.leadTail} size="xl" />
 
   <figure class="about-media container-wide figure" data-reveal>
@@ -126,8 +127,6 @@ const t = isEn
   </section>
 
   <ContactCTA />
-
-  {!isEn && <DemoSwitch current="v1" />}
 </BaseLayout>
 
 <style>

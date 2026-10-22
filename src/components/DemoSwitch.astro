@@ -7,14 +7,14 @@
 import { withBase } from '@utils/withBase';
 
 interface Props {
-  current: 'v1' | 'v2';
+  current: 'old' | 'new';
 }
 
 const { current } = Astro.props;
 
 const options = [
-  { key: 'v1', label: 'Текущая структура', href: withBase('/about/'), note: '3 страницы' },
-  { key: 'v2', label: 'Одна страница', href: withBase('/about/v2/'), note: 'предложение' },
+  { key: 'new', label: 'Одна страница', href: withBase('/about/'), note: 'предложение' },
+  { key: 'old', label: 'Прежняя структура', href: withBase('/about/v1/'), note: '3 страницы' },
 ];
 ---
 

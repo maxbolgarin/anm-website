@@ -18,14 +18,10 @@ const normalizedCurrentPath = basePath && currentPath.startsWith(basePath)
 const locale = getLocaleFromPath(currentPath);
 const isEn = locale === 'en';
 
-/* DEMO: on the single-page «О компании» proposal the section has no sub-pages,
-   so the dropdown is dropped and the item becomes a plain link.
-   Remove this together with DemoSwitch once a version is chosen. */
-const singlePageAbout = normalizedCurrentPath.startsWith('/about/v2');
+/* «О компании» is one page in Russian now, so it carries no dropdown.
+   English still has the three-page structure. */
 const nav = getNav(locale).map((item) =>
-  singlePageAbout && item.href === '/about/'
-    ? { ...item, href: '/about/v2/', children: undefined }
-    : item
+  !isEn && item.href === '/about/' ? { ...item, children: undefined } : item
 );
 
 const ruPath = isEn ? getLocalePath(currentPath, 'ru') : normalizedCurrentPath;
