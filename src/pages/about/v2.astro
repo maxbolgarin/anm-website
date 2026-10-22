@@ -233,6 +233,7 @@ const jsonLd = [
     <div class="container-wide city__map">
       <InteractiveMapIsland markers={mapMarkers} center={{ lat: 59.9010, lng: 30.4295 }} zoom={15} height="520px" />
     </div>
+    <LocationContacts variant="routes" />
   </section>
 
   <ManagementServices locale="ru" />
@@ -266,8 +267,6 @@ const jsonLd = [
   </section>
 
   <FaqSection items={t.faq} eyebrow={t.faqEyebrow} title={t.faqTitle} />
-
-  <LocationContacts />
 
   <ContactCTA />
 
