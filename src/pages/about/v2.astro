@@ -37,10 +37,10 @@ const t = {
   leadTail: 'Создаём качественные бизнес-пространства в Санкт-Петербурге.',
   address: 'Санкт-Петербург, пр. Обуховской Обороны, 70, корпус 2, лит. А',
   mapLink: 'Открыть в картах',
+  /* «80+ арендаторов» lives in «Нам доверяют» below — no need to say it twice */
   facts: [
     { value: '20+', label: 'лет на рынке' },
     { value: '21 376', label: 'м² под управлением' },
-    { value: '80+', label: 'компаний-арендаторов' },
   ],
   alt: 'Панорама территории Александро-Невской Мануфактуры',
   caption: 'территория у Невы',
@@ -178,15 +178,6 @@ const jsonLd = [
       <span class="address__text">{t.address}</span>
       <a class="link-arrow" href={mapHref} target="_blank" rel="noopener noreferrer">{t.mapLink}</a>
     </p>
-
-    <dl class="facts" slot="aside">
-      {t.facts.map((f) => (
-        <div class="facts__item">
-          <dt>{f.label}</dt>
-          <dd>{f.value}</dd>
-        </div>
-      ))}
-    </dl>
   </PageHeader>
 
   <figure class="about-media container-wide figure" data-reveal>
@@ -203,6 +194,14 @@ const jsonLd = [
       </div>
       <div class="about-intro__text" data-reveal style="--reveal-delay: 100ms">
         {t.intro.map((p) => <p>{p}</p>)}
+        <dl class="about-intro__stats">
+          {t.facts.map((f) => (
+            <div class="about-intro__stat">
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
         <a href="#history" class="link-down">
           {t.toHistory}
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
@@ -291,32 +290,33 @@ const jsonLd = [
     color: var(--color-text-primary);
   }
 
-  .facts {
+  .about-intro__stats {
     display: grid;
-    gap: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-gap);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+  }
+
+  .about-intro__stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.4rem;
+    padding-top: 1rem;
     border-top: 1px solid var(--color-line-strong);
   }
 
-  .facts__item {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    padding-block: 0.9rem;
-    border-bottom: 1px solid var(--color-line);
+  .about-intro__stat dd {
+    margin: 0;
+    font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+    font-weight: var(--weight-thin);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--color-ink);
   }
 
-  .facts__item dt {
+  .about-intro__stat dt {
     font-size: var(--text-caption);
     color: var(--color-text-muted);
-  }
-
-  .facts__item dd {
-    margin: 0;
-    font-size: clamp(1.5rem, 2.2vw, 2rem);
-    font-weight: var(--weight-thin);
-    letter-spacing: -0.03em;
-    line-height: 1;
   }
 
   .about-media__frame {
@@ -366,9 +366,9 @@ const jsonLd = [
      this page rather than at another page. */
   .link-down {
     display: inline-flex;
+    margin-top: clamp(2rem, 4vw, 3rem);
     align-items: center;
     gap: 0.75rem;
-    margin-top: 1rem;
     padding-bottom: 0.4rem;
     border-bottom: 1px solid var(--color-line-strong);
     font-size: var(--text-small);
