@@ -137,7 +137,7 @@ ul, ol {
 /* ── Buttons ──
    Rectangular, label left / chevron right — the brand layout's CTA. */
 .btn {
-  --btn-h: 3.5rem;
+  --btn-h: var(--btn-height, 3.5rem);
   position: relative;
   display: inline-flex;
   align-items: center;

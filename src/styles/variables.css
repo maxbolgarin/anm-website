@@ -99,6 +99,7 @@
   --grid-gap: clamp(1rem, 2vw, 2rem);
   --container-padding: clamp(1.25rem, 4vw, 3rem);
   --header-height: 5.5rem;
+  --btn-height: 3.5rem;
 
   /* ── Geometry — square by design ── */
   --radius-sm: 0;

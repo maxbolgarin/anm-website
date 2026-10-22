@@ -530,11 +530,16 @@
 .office-detail__actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  /* The button sets the line, not the whole mail stack — otherwise the phone
+     floats between the button and the copy link below it. */
+  align-items: flex-start;
   gap: var(--space-lg) var(--space-xl);
 }
 
 .office-detail__phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--btn-height, 3.5rem);
   font-size: 1.125rem;
   font-weight: var(--weight-light);
   color: var(--color-ink);
@@ -837,6 +842,8 @@
   }
 
   .office-detail__phone {
+    justify-content: center;
+    min-height: 0;
     text-align: center;
   }
 
