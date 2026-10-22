@@ -74,28 +74,16 @@ const tenants = [
 </section>
 
 <style>
-  /* ── Dark variant: continues the management-services band ── */
-  .trust--dark .trust__stat {
-    border-top-color: rgba(255, 255, 255, 0.22);
-  }
-
-  .trust--dark .trust__stat dd {
-    color: #fff;
-  }
-
-  .trust--dark .trust__stat dt,
-  .trust--dark .eyebrow {
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  .trust--dark .trust__logos {
-    border-top-color: rgba(255, 255, 255, 0.16);
-    border-left-color: rgba(255, 255, 255, 0.16);
-  }
-
-  .trust--dark .trust__logo {
-    border-right-color: rgba(255, 255, 255, 0.16);
-    border-bottom-color: rgba(255, 255, 255, 0.16);
+  /* ── Dark variant: continues the management-services band ──
+     The tokens are redefined on the section itself, so every rule below keeps
+     working unchanged — no parallel set of dark overrides to drift out of sync. */
+  .trust--dark {
+    --color-ink: #ffffff;
+    --color-text-primary: #ffffff;
+    --color-text-secondary: rgba(255, 255, 255, 0.72);
+    --color-text-muted: rgba(255, 255, 255, 0.6);
+    --color-line: rgba(255, 255, 255, 0.16);
+    --color-line-strong: rgba(255, 255, 255, 0.22);
   }
 
   /* the marks are dark artwork — knock them out to white on the black band */
@@ -105,7 +93,6 @@ const tenants = [
   }
 
   .trust--dark .trust__logo:hover img {
-    filter: brightness(0) invert(1);
     opacity: 1;
   }
 
