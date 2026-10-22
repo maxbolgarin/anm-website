@@ -353,7 +353,8 @@ const jsonLd = [
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--grid-gap);
     row-gap: var(--space-lg);
-    align-items: end;
+    /* the supporting text starts at the top of the heading block, as elsewhere */
+    align-items: start;
     margin-bottom: clamp(2.5rem, 5vw, 4rem);
   }
 
@@ -411,7 +412,7 @@ const jsonLd = [
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--grid-gap);
     row-gap: var(--space-lg);
-    align-items: end;
+    align-items: start;
     margin-bottom: clamp(3rem, 6vw, 5rem);
   }
 
