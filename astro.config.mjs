@@ -13,6 +13,8 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
+      // the /about/v2/ demo is not a real page — keep it out of the sitemap
+      filter: (page) => !page.includes('/about/v2'),
       i18n: {
         defaultLocale: 'ru',
         locales: {

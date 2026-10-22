@@ -14,11 +14,14 @@ interface Props {
   jsonLd?: object | object[];
   /** Header floats transparently over a full-bleed hero (home page) */
   headerOverlay?: boolean;
+  /** Keep this page out of the index (demo and preview pages) */
+  noindex?: boolean;
 }
 
 const {
   title,
   description,
+  noindex,
   ogImage = '/territory/anm-top-poster.jpg',
   canonicalUrl,
   jsonLd,
@@ -135,7 +138,7 @@ const orgJsonLd = {
   <link rel="alternate" hreflang="ru" href={ruHref} />
   <link rel="alternate" hreflang="en" href={enHref} />
   <link rel="alternate" hreflang="x-default" href={ruHref} />
-  {!IS_PRODUCTION && <meta name="robots" content="noindex, nofollow" />}
+  {(!IS_PRODUCTION || noindex) && <meta name="robots" content="noindex, nofollow" />}
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />

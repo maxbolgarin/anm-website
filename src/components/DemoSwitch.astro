@@ -1,0 +1,105 @@
+---
+/**
+ * TEMPORARY — demo only.
+ * Lets the two «О компании» structures be compared side by side in one link.
+ * Remove this component and its two usages once a version is chosen.
+ */
+import { withBase } from '@utils/withBase';
+
+interface Props {
+  current: 'v1' | 'v2';
+}
+
+const { current } = Astro.props;
+
+const options = [
+  { key: 'v1', label: 'Текущая структура', href: withBase('/about/'), note: '3 страницы' },
+  { key: 'v2', label: 'Одна страница', href: withBase('/about/v2/'), note: 'предложение' },
+];
+---
+
+<div class="demo-switch" role="group" aria-label="Версия страницы «О компании»">
+  <span class="demo-switch__label">Демо</span>
+  {options.map((o) => (
+    o.key === current ? (
+      <span class="demo-switch__chip is-active" aria-current="true">
+        {o.label}<span class="demo-switch__note">{o.note}</span>
+      </span>
+    ) : (
+      <a class="demo-switch__chip" href={o.href}>
+        {o.label}<span class="demo-switch__note">{o.note}</span>
+      </a>
+    )
+  ))}
+</div>
+
+<style>
+  .demo-switch {
+    position: fixed;
+    left: clamp(1rem, 2vw, 2rem);
+    bottom: clamp(1rem, 2vw, 2rem);
+    z-index: 60;
+    display: flex;
+    align-items: stretch;
+    gap: 1px;
+    padding: 1px;
+    background: var(--color-line-strong);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  }
+
+  .demo-switch__label {
+    display: flex;
+    align-items: center;
+    padding: 0.55rem 0.8rem;
+    background: var(--color-ink);
+    color: #fff;
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .demo-switch__chip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.45rem 0.9rem;
+    background: #fff;
+    font-size: var(--text-caption);
+    line-height: 1.25;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: color var(--transition-fast), background var(--transition-fast);
+  }
+
+  .demo-switch__chip:hover {
+    color: var(--color-ink);
+  }
+
+  .demo-switch__chip.is-active {
+    background: var(--color-surface-warm);
+    color: var(--color-ink);
+  }
+
+  .demo-switch__note {
+    font-size: var(--text-micro);
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 560px) {
+    .demo-switch {
+      left: 0.5rem;
+      right: 0.5rem;
+      bottom: 0.5rem;
+    }
+
+    .demo-switch__chip {
+      flex: 1;
+    }
+  }
+
+  @media print {
+    .demo-switch {
+      display: none;
+    }
+  }
+</style>

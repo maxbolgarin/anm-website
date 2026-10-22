@@ -8,6 +8,7 @@ import Img from '@components/Img.astro';
 import TrustSection from '@components/sections/TrustSection.astro';
 import ManagementServices from '@components/sections/ManagementServices.astro';
 import ContactCTA from '@components/ContactCTA.astro';
+import DemoSwitch from '@components/DemoSwitch.astro';
 import { withBase } from '@utils/withBase';
 import type { Locale } from '@utils/locale';
 
@@ -125,6 +126,8 @@ const t = isEn
   </section>
 
   <ContactCTA />
+
+  {!isEn && <DemoSwitch current="v1" />}
 </BaseLayout>
 
 <style>
