@@ -6,6 +6,7 @@
 import Img from '@components/Img.astro';
 import { withBase } from '@utils/withBase';
 import { getLocaleFromPath } from '@utils/locale';
+import MailAction from '@components/MailAction.astro';
 
 interface Props {
   title?: string;
@@ -36,9 +37,22 @@ const t = isEn
 const { title = t.title, text = t.text } = Astro.props;
 // On rental pages the visitor is already looking at the offices — offer direct contact instead
 const onRental = currentPath.includes('/arenda') || currentPath.includes('/offices');
-const primary = onRental
-  ? { href: 'mailto:arenda@ukanm.ru', label: isEn ? 'Write to us' : 'Написать нам' }
-  : { href: withBase(`${prefix}/arenda/`), label: t.primary };
+
+const mail = isEn
+  ? {
+      label: 'Write to us',
+      subject: 'Office rental at ANM',
+      body: 'Good afternoon,\n\nWe are looking for an office at Aleksandro-Nevskaya Manufaktura.\n\nTeam size:\nArea needed:\nPreferred move-in date:\n\n--\nName:\nCompany:\nPhone:',
+      copy: 'Copy arenda@ukanm.ru',
+      copied: 'Address copied',
+    }
+  : {
+      label: 'Написать нам',
+      subject: 'Аренда офиса в АНМ',
+      body: 'Добрый день!\n\nПодбираем офис на территории Александро-Невской Мануфактуры.\n\nЧисло сотрудников:\nНужная площадь:\nЖелаемый срок заезда:\n\n--\nИмя:\nКомпания:\nТелефон:',
+      copy: 'Скопировать arenda@ukanm.ru',
+      copied: 'Адрес скопирован',
+    };
 ---
 
 <section class="cta" aria-labelledby="cta-title">
@@ -52,7 +66,18 @@ const primary = onRental
       <p class="cta__lead">{text}</p>
     </div>
     <div class="cta__actions" data-reveal style="--reveal-delay: 120ms">
-      <a href={primary.href} class="btn btn--primary btn--block">{primary.label}</a>
+      {onRental ? (
+        <MailAction
+          label={mail.label}
+          subject={mail.subject}
+          body={mail.body}
+          copyLabel={mail.copy}
+          copiedLabel={mail.copied}
+          tone="light"
+        />
+      ) : (
+        <a href={withBase(`${prefix}/arenda/`)} class="btn btn--primary btn--block">{t.primary}</a>
+      )}
       <a href={withBase(`${prefix}/contacts/`)} class="btn btn--light btn--block">{t.secondary}</a>
     </div>
   </div>

@@ -119,8 +119,11 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
+  /* The sticky-header offset comes from html's scroll-padding-top. The wrapper
+     starts at the first showcase's top padding, so cancel that padding here too
+     and #buildings lands on the heading like #fidel and #anm do. */
   .buildings-anchor {
-    scroll-margin-top: var(--header-height);
+    scroll-margin-top: calc(-1 * var(--section-space));
   }
 
   .spacer {

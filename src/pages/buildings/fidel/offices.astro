@@ -1,15 +1,21 @@
 ---
 import BuildingLayout from '@layouts/BuildingLayout.astro';
-import PageHeader from '@components/PageHeader.astro';
+import OfficesPageHeader from '@components/OfficesPageHeader.astro';
 import OfficeFilterIsland from '@components/OfficeFilterIsland.astro';
 import ContactCTA from '@components/ContactCTA.astro';
 import { getBuildingBySlug } from '@data/buildings';
+import { officeOffersJsonLd } from '@utils/officeOffers';
+import officesData from '../../../../public/data/offices.json';
 import { withBase } from '@utils/withBase';
 
 const building = getBuildingBySlug('fidel')!;
 
 const title = `Аренда офисов в бизнес-лофте ${building.name} у м. Елизаровская — свободные помещения | АНМ`;
-const description = `Аренда офисов в бизнес-лофте ${building.name}. Класс B+, дизайнерская отделка в стиле лофт, от 45 до 200 м². Свяжитесь с нами для обсуждения вариантов.`;
+const free = (officesData as any[]).filter((o) => o.available && o.buildingSlug === 'fidel');
+const areas = free.map((o) => String(o.area).replace('.', ','));
+const description = free.length
+  ? `Свободные офисы в бизнес-лофте Фидель у метро Елизаровская: ${areas.join(', ')} м², класс B+, потолки до 4,2 м. Прямая аренда от собственника.`
+  : 'Офисы в бизнес-лофте Фидель у метро Елизаровская: класс B+, дизайнерская отделка в стиле лофт, от 45 до 200 м², потолки до 4,2 м. Прямая аренда от собственника.';
 
 const typicalOffices = [
   {
@@ -22,6 +28,8 @@ const typicalOffices = [
     href: withBase('/buildings/fidel/'),
   },
 ];
+
+const jsonLd = officeOffersJsonLd(officesData as any, { locale: 'ru', slug: 'fidel' });
 ---
 
 <BuildingLayout
@@ -29,8 +37,9 @@ const typicalOffices = [
   description={description}
   buildingName={building.name}
   buildingSlug={building.slug}
+  jsonLd={jsonLd}
 >
-  <PageHeader eyebrow="Свободные помещения" title="Аренда офисов в бизнес-лофте Фидель" />
+  <OfficesPageHeader slug="fidel" />
 
   <section class="offices-section">
     <div class="container">

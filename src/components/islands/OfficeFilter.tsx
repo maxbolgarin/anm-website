@@ -62,6 +62,35 @@ interface OfficeFilterProps {
   allOfficesUrl?: string;
 }
 
+/** Copies the leasing address to the clipboard — for people who write from
+ *  webmail rather than a desktop mail client. */
+function CopyEmail({ email, isEn, tone }: { email: string; isEn: boolean; tone?: 'light' }) {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      return;
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <button
+      type="button"
+      className={`copy-mail${tone === 'light' ? ' copy-mail--light' : ''}${copied ? ' is-copied' : ''}`}
+      onClick={copy}
+      aria-live="polite"
+    >
+      {copied
+        ? (isEn ? 'Address copied' : 'Адрес скопирован')
+        : (isEn ? `Copy ${email}` : `Скопировать ${email}`)}
+    </button>
+  );
+}
+
 function scopeOffices(data: Office[], buildingSlug?: string): Office[] {
   const available = data.filter((o) => o.available);
   return buildingSlug ? available.filter((o) => o.buildingSlug === buildingSlug) : available;
@@ -435,7 +464,13 @@ function OfficeDetailView({
   const subject = encodeURIComponent(isEn
     ? `Viewing request: ${title}, ${buildingName}`
     : `Запрос на просмотр: ${title}, ${buildingName}`);
-  const mailHref = `mailto:${contactEmail}?subject=${subject}`;
+  /* The letter opens already written: the visitor only adds their name and
+     presses send — no form, no data collected on our side. */
+  const pageUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const body = encodeURIComponent(isEn
+    ? `Good afternoon,\n\nI am interested in ${title} in ${buildingName} (${office.area} m², floor ${office.floor}).\nPlease let me know when a viewing would be possible.\n\n${pageUrl}\n\n--\nName:\nCompany:\nPhone:`
+    : `Добрый день!\n\nИнтересует ${title} в ${buildingName} (${office.area} м², этаж ${office.floor}).\nПодскажите, когда можно посмотреть помещение.\n\n${pageUrl}\n\n--\nИмя:\nКомпания:\nТелефон:`);
+  const mailHref = `mailto:${contactEmail}?subject=${subject}&body=${body}`;
   const telHref = `tel:${contactPhone.replace(/[\s()-]/g, '')}`;
 
   return (
@@ -522,11 +557,22 @@ function OfficeDetailView({
             <div className="office-detail__term office-detail__term--doc">
               <dt>{isEn ? 'Floor plan' : 'Планировка'}</dt>
               <dd>
-                <button type="button" className="office-detail__doc" onClick={() => setLightboxIndex(planIndex)}>
-                  <span>{isEn ? 'Open the plan' : 'Открыть планировку'}</span>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-                    <path d="M4 4h16v16H4z" /><path d="M4 12h9v8M13 4v5h7" />
-                  </svg>
+                {/* A thumbnail carries far more at the moment of decision than a text link */}
+                <button type="button" className="office-detail__plan" onClick={() => setLightboxIndex(planIndex)}>
+                  <span className="office-detail__plan-thumb">
+                    <img
+                      src={withBase(photos[planIndex])}
+                      alt={isEn ? `Floor plan of ${title}` : `Планировка ${title}`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span className="office-detail__plan-label">
+                    {isEn ? 'Open the plan' : 'Открыть планировку'}
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                      <path d="M4 4h16v16H4z" /><path d="M4 12h9v8M13 4v5h7" />
+                    </svg>
+                  </span>
                 </button>
               </dd>
             </div>
@@ -544,7 +590,10 @@ function OfficeDetailView({
         </div>
         <div className="office-detail__actions">
           <a href={telHref} className="office-detail__phone">{contactPhone}</a>
-          <a href={mailHref} className="btn btn--primary btn--wide">{isEn ? 'Request a viewing' : 'Оставить заявку'}</a>
+          <div className="office-detail__mail">
+            <a href={mailHref} className="btn btn--primary btn--wide">{isEn ? 'Write about this office' : 'Написать об этом офисе'}</a>
+            <CopyEmail email={contactEmail} isEn={isEn} />
+          </div>
         </div>
       </footer>
 

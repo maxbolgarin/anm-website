@@ -1,9 +1,11 @@
 ---
 import BuildingLayout from '@layouts/BuildingLayout.astro';
-import PageHeader from '@components/PageHeader.astro';
+import OfficesPageHeader from '@components/OfficesPageHeader.astro';
 import OfficeFilterIsland from '@components/OfficeFilterIsland.astro';
 import ContactCTA from '@components/ContactCTA.astro';
 import { getBuildingBySlug } from '@data/buildings';
+import { officeOffersJsonLd } from '@utils/officeOffers';
+import officesData from '../../../../../public/data/offices.json';
 import { getBuildingEnBySlug } from '@data/buildings-en';
 import { withBase } from '@utils/withBase';
 
@@ -11,7 +13,10 @@ const building = getBuildingBySlug('fidel')!;
 const en = getBuildingEnBySlug('fidel')!;
 
 const title = `Office Rental in ${en.name} Business Loft near Elizarovskaya Metro | ANM`;
-const description = `Office rental in ${en.name} Business Loft. Class B+, designer loft-style finishes, from 45 to 200 m². Contact us to discuss options.`;
+const free = (officesData as any[]).filter((o) => o.available && o.buildingSlug === 'fidel');
+const description = free.length
+  ? `Available offices in Fidel Business Loft near Elizarovskaya metro: ${free.map((o) => `${o.area} m²`).join(', ')}, class B+, ceilings up to 4.2 m. Direct lease from the owner.`
+  : 'Offices in Fidel Business Loft near Elizarovskaya metro, St. Petersburg: class B+, designer loft finishes, 45 to 200 m², ceilings up to 4.2 m. Direct lease from the owner.';
 
 const typicalOffices = [
   {
@@ -24,6 +29,8 @@ const typicalOffices = [
     href: withBase('/en/buildings/fidel/'),
   },
 ];
+
+const jsonLd = officeOffersJsonLd(officesData as any, { locale: 'en', slug: 'fidel' });
 ---
 
 <BuildingLayout
@@ -31,8 +38,9 @@ const typicalOffices = [
   description={description}
   buildingName={en.name}
   buildingSlug={building.slug}
+  jsonLd={jsonLd}
 >
-  <PageHeader eyebrow="Available spaces" title="Office Rental in Fidel Business Loft" />
+  <OfficesPageHeader slug="fidel" locale="en" />
 
   <section class="offices-section">
     <div class="container">

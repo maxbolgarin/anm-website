@@ -143,11 +143,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
 <style>
   .showcase {
     padding-block: var(--section-space) 0;
-    scroll-margin-top: var(--header-height);
+    /* html carries scroll-padding-top for the sticky header; this cancels the
+       section's own top padding so the anchor lands on the heading, not on the
+       empty space above it. */
+    scroll-margin-top: calc(-1 * var(--section-space));
   }
 
   .showcase + :global(.showcase) {
     padding-top: calc(var(--section-space) * 1.1);
+    scroll-margin-top: calc(-1.1 * var(--section-space));
   }
 
   /* ── Typographic switch ── */

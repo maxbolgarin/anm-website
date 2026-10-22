@@ -71,8 +71,19 @@ ul, ol {
   padding-block: var(--section-space);
 }
 
+/* Anchor targets carry their own top padding, so a plain jump lands on the
+   empty space above the heading. html's scroll-padding-top handles the sticky
+   header; these cancel the section's padding so the heading lands under it. */
+.section[id] {
+  scroll-margin-top: calc(-1 * var(--section-space));
+}
+
 .section--tight {
   padding-block: var(--section-space-sm);
+}
+
+.section--tight[id] {
+  scroll-margin-top: calc(-1 * var(--section-space-sm));
 }
 
 .section--cream,
@@ -405,4 +416,61 @@ ul, ol {
 
 .section--flush {
   padding-top: 0;
+}
+
+/* ─── Copy-the-address button (mail actions) ─── */
+.copy-mail {
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: var(--text-caption);
+  letter-spacing: 0.01em;
+  color: var(--color-text-muted);
+  text-align: center;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.copy-mail::before {
+  content: '';
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.5rem;
+  border: 1px solid currentColor;
+  box-shadow: 2px -2px 0 -1px currentColor;
+  vertical-align: -0.05em;
+}
+
+.copy-mail:hover {
+  color: var(--color-ink);
+}
+
+.copy-mail.is-copied {
+  color: var(--color-cta);
+}
+
+.copy-mail.is-copied::before {
+  border-color: transparent;
+  box-shadow: none;
+  width: 0.4rem;
+  height: 0.7rem;
+  margin-right: 0.7rem;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(40deg);
+}
+
+.copy-mail--light,
+.copy-mail--light:hover {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.copy-mail--light:hover {
+  color: #fff;
+}
+
+.copy-mail--light.is-copied {
+  color: #fff;
 }
