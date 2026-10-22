@@ -26,7 +26,8 @@ const t = isEn
       crumbs: [{ label: 'Home', href: '/en/' }, { label: 'About' }],
       eyebrow: 'About the company',
       h1: 'Aleksandro-Nevskaya Manufaktura',
-      lead: 'A development and property management company creating quality business spaces in St. Petersburg.',
+      lead: 'A development and property management company.',
+      leadTail: 'Creating quality business spaces in St. Petersburg.',
       stats: [
         { value: '20+', label: 'years on the market' },
         { value: '21,376', label: 'm² under management' },
@@ -52,7 +53,8 @@ const t = isEn
       crumbs: [{ label: 'Главная', href: '/' }, { label: 'О компании' }],
       eyebrow: 'О компании',
       h1: 'Александро-Невская Мануфактура',
-      lead: 'Девелоперская и управляющая компания. Создаём качественные бизнес-пространства в Санкт-Петербурге.',
+      lead: 'Девелоперская и управляющая компания.',
+      leadTail: 'Создаём качественные бизнес-пространства в Санкт-Петербурге.',
       stats: [
         { value: '20+', label: 'лет на рынке' },
         { value: '21 376', label: 'м² под управлением' },
@@ -75,7 +77,7 @@ const t = isEn
 ---
 
 <BaseLayout title={t.title} description={t.description} ogImage="/images/v2/territory-aerial.jpg">
-  <PageHeader breadcrumbs={t.crumbs} eyebrow={t.eyebrow} title={t.h1} lead={t.lead} size="xl" />
+  <PageHeader breadcrumbs={t.crumbs} eyebrow={t.eyebrow} title={t.h1} lead={t.lead} leadTail={t.leadTail} size="xl" />
 
   <figure class="about-media container-wide figure" data-reveal>
     <div class="about-media__frame">
