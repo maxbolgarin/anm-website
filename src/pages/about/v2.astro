@@ -225,9 +225,9 @@ const jsonLd = [
     </div>
   </section>
 
-  <ManagementServices locale="ru" />
-
   <TrustSection locale="ru" tone="dark" />
+
+  <ManagementServices locale="ru" />
 
   <section class="section section--warm history" id="history" aria-labelledby="history-title">
     <div class="container">
@@ -240,19 +240,15 @@ const jsonLd = [
       </div>
       <ol class="timeline">
         {t.events.map((e, i) => (
-          <li
-            class={`timeline__item timeline__item--${(i % 4) + 1}`}
-            data-reveal
-            style={`z-index: ${t.events.length - i}`}
-          >
-            <div class="timeline__media" style={timelineImages[i]?.focus ? `--focus: ${timelineImages[i].focus}` : undefined}>
-              <Img src={timelineImages[i].src} alt={e.title} sizes="(min-width: 1024px) 55vw, 100vw" />
-            </div>
-            <div class="timeline__card">
+          <li class="timeline__item" data-reveal style={`z-index: ${t.events.length - i}`}>
+            <article class="timeline__card">
+              <div class="timeline__media" style={timelineImages[i]?.focus ? `--focus: ${timelineImages[i].focus}` : undefined}>
+                <Img src={timelineImages[i].src} alt={e.title} sizes="(min-width: 1024px) 38vw, 100vw" />
+              </div>
               <span class="timeline__year">{e.year}</span>
               <h3 class="timeline__title">{e.title}</h3>
               <p class="timeline__desc">{e.description}</p>
-            </div>
+            </article>
           </li>
         ))}
       </ol>
@@ -412,7 +408,7 @@ const jsonLd = [
   }
 
   /* two dark bands in a row read as one chapter — drop the doubled padding */
-  :global(.mgmt) + :global(.trust--dark) {
+  :global(.trust--dark) + :global(.mgmt) {
     padding-top: 0;
   }
 
@@ -452,26 +448,47 @@ const jsonLd = [
     border-color: var(--color-line-strong);
   }
 
-  /* ── Timeline, built in the landing's language ──
-     A photograph and a white card that overlaps it, sides alternating, each
-     milestone pulled up into the previous one so the column reads as one
-     descending mosaic rather than a stack of rows. */
+  /* ── Timeline ──
+     One card per milestone — photograph and copy together — stepping down the
+     grid in alternating columns, each pulled into the one above so the set
+     reads as a diagonal rather than two parallel stacks. */
   .timeline {
     list-style: none;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    row-gap: clamp(2rem, 4vw, 3.5rem);
   }
 
   .timeline__item {
     position: relative;
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--grid-gap);
+  }
+
+  .timeline__item:nth-child(odd) {
+    grid-column: 1 / 7;
+  }
+
+  .timeline__item:nth-child(even) {
+    grid-column: 7 / 13;
+  }
+
+  /* the descent: the right-hand column rides lower than the left, and the
+     offset is taken back below so the next pair is not pushed down with it */
+  .timeline__item:nth-child(even) {
+    margin-top: clamp(3.5rem, 11vw, 12rem);
+    margin-bottom: calc(-1 * clamp(3.5rem, 11vw, 12rem));
+  }
+
+  .timeline__card {
+    padding: clamp(1.25rem, 1.6vw, 1.75rem);
+    background: #fff;
+    box-shadow: 0 30px 80px -45px rgba(20, 20, 20, 0.35);
   }
 
   .timeline__media {
-    grid-row: 1;
+    margin-bottom: clamp(1.25rem, 2vw, 1.75rem);
+    aspect-ratio: 3 / 2;
     overflow: hidden;
-    /* keyline in the band's own colour, so overlaps read as deliberate */
-    outline: clamp(6px, 0.7vw, 10px) solid var(--color-surface-warm);
   }
 
   .timeline__media :global(img) {
@@ -481,56 +498,10 @@ const jsonLd = [
     object-position: var(--focus, 50% 50%);
   }
 
-  .timeline__card {
-    position: relative;
-    z-index: 2;
-    grid-row: 1;
-    align-self: end;
-    padding: clamp(1.75rem, 2.8vw, 2.75rem);
-    background: #fff;
-    box-shadow: 0 30px 80px -40px rgba(20, 20, 20, 0.3);
-  }
-
-  /* odd milestones: photo left, card riding its right edge */
-  .timeline__item:nth-child(odd) .timeline__media {
-    grid-column: 1 / 9;
-  }
-
-  .timeline__item:nth-child(odd) .timeline__card {
-    grid-column: 7 / 13;
-  }
-
-  /* even milestones: mirrored */
-  .timeline__item:nth-child(even) .timeline__media {
-    grid-column: 5 / 13;
-  }
-
-  .timeline__item:nth-child(even) .timeline__card {
-    grid-column: 1 / 7;
-  }
-
-  /* the descent: every milestone climbs into the one above it */
-  .timeline__item + .timeline__item {
-    margin-top: calc(-1 * clamp(2rem, 4vw, 4rem));
-  }
-
-  /* tile sizes vary like the collage on the landing, so the column never
-     settles into a pattern */
-  .timeline__item--1 .timeline__media { aspect-ratio: 4 / 3; }
-  .timeline__item--2 .timeline__media { aspect-ratio: 3 / 2; }
-  .timeline__item--3 .timeline__media { aspect-ratio: 5 / 4; }
-  .timeline__item--4 .timeline__media { aspect-ratio: 16 / 10; }
-
-  .timeline__item--2 .timeline__card,
-  .timeline__item--4 .timeline__card {
-    align-self: start;
-    margin-top: clamp(3rem, 7vw, 6.5rem);
-  }
-
   .timeline__year {
     display: block;
-    margin-bottom: 0.6rem;
-    font-size: clamp(2rem, 3.4vw, 3rem);
+    margin-bottom: 0.5rem;
+    font-size: clamp(1.75rem, 2.6vw, 2.5rem);
     font-weight: var(--weight-thin);
     letter-spacing: -0.04em;
     line-height: 1;
@@ -538,16 +509,16 @@ const jsonLd = [
   }
 
   .timeline__title {
-    margin-bottom: 0.8rem;
-    font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+    margin-bottom: 0.7rem;
+    font-size: clamp(1.125rem, 1.5vw, 1.375rem);
     font-weight: var(--weight-light);
     letter-spacing: -0.02em;
-    line-height: 1.2;
+    line-height: 1.25;
   }
 
   .timeline__desc {
     font-size: var(--text-small);
-    line-height: 1.75;
+    line-height: 1.7;
     color: var(--color-text-secondary);
   }
 
@@ -579,26 +550,13 @@ const jsonLd = [
       font-size: clamp(1.5rem, 6vw, 2rem);
     }
 
-    .timeline__item:nth-child(odd) .timeline__media,
-    .timeline__item:nth-child(even) .timeline__media {
+    .timeline__item:nth-child(odd),
+    .timeline__item:nth-child(even) {
       grid-column: 1 / 13;
-      grid-row: 1;
-    }
-
-    .timeline__item:nth-child(odd) .timeline__card,
-    .timeline__item:nth-child(even) .timeline__card {
-      grid-column: 2 / 13;
-      grid-row: 2;
-      align-self: start;
-      margin-top: calc(-1 * clamp(2.5rem, 9vw, 5rem));
     }
 
     .timeline__item + .timeline__item {
-      margin-top: clamp(2.5rem, 7vw, 4rem);
-    }
-
-    .timeline__item .timeline__media {
-      aspect-ratio: 4 / 3;
+      margin-top: clamp(2rem, 6vw, 3rem);
     }
   }
 </style>
