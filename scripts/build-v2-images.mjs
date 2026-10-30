@@ -102,6 +102,49 @@ const PATHS = [
   '/history/image_2026-03-24_17-51-39.png',
 ];
 const hashed = (path) => 'p-' + createHash('sha1').update(path).digest('hex').slice(0, 10);
+
+/**
+ * Tone normalisation — the photo set comes from many cameras and years, so
+ * some frames arrive pale and flat next to the good ones. We measure each
+ * image and nudge it toward the band the good shots already sit in. Every
+ * move is capped, and an image already in band is left untouched.
+ * Keep in sync with the one-off pass applied to the existing set.
+ */
+const TONE = {
+  lumLo: 0.44, lumHi: 0.58, contrast: 0.235, saturation: 0.3,
+  capSat: 1.45, capContrast: 1.2, capBrightLo: 0.9, capBrightHi: 1.12,
+};
+
+async function measure(file) {
+  const { data, info } = await sharp(file)
+    .resize(200, 200, { fit: 'fill' })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const n = info.width * info.height;
+  let sat = 0, lumSum = 0;
+  const lums = new Float64Array(n);
+  for (let i = 0, p = 0; i < n; i++, p += info.channels) {
+    const r = data[p] / 255, g = data[p + 1] / 255, b = data[p + 2] / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    sat += mx > 1e-6 ? (mx - mn) / mx : 0;
+    const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    lums[i] = l; lumSum += l;
+  }
+  const mean = lumSum / n;
+  let varSum = 0;
+  for (let i = 0; i < n; i++) varSum += (lums[i] - mean) ** 2;
+  return { lum: mean, contrast: Math.sqrt(varSum / n), sat: sat / n };
+}
+
+function tonePlan({ lum, contrast, sat }) {
+  const saturation = Math.min(TONE.capSat, Math.max(1, TONE.saturation / Math.max(sat, 1e-3)));
+  const contr = Math.min(TONE.capContrast, Math.max(1, TONE.contrast / Math.max(contrast, 1e-3)));
+  let brightness = 1;
+  if (lum > TONE.lumHi) brightness = Math.max(TONE.capBrightLo, TONE.lumHi / lum);
+  else if (lum < TONE.lumLo) brightness = Math.min(TONE.capBrightHi, TONE.lumLo / lum);
+  return { saturation, contr, brightness };
+}
 const entries = [
   ...Object.entries(SOURCES).map(([name, src]) => [name, src, '/' + src]),
   ...PATHS.map((path) => [hashed(path), path.slice(1), path]),
@@ -117,17 +160,22 @@ for (const [name, src, original] of entries) {
     manifest[name] = { w: meta.width, h: meta.height, smW: sm.width, src: original };
     continue;
   }
+  const { saturation, contr, brightness } = tonePlan(await measure(file));
+  const graded = saturation > 1.02 || contr > 1.02 || Math.abs(brightness - 1) > 0.02;
   for (const [suffix, width, q] of [['', 2000, 78], ['-sm', 1000, 76]]) {
-    await sharp(file)
-      .rotate()
-      .resize({ width, withoutEnlargement: true })
-      .jpeg({ quality: q, mozjpeg: true, progressive: true })
-      .toFile(join(OUT, `${name}${suffix}.jpg`));
+    let pipe = sharp(file).rotate().resize({ width, withoutEnlargement: true });
+    if (graded) {
+      pipe = pipe
+        .modulate({ brightness, saturation })
+        .linear(contr, 255 * 0.5 * (1 - contr));
+    }
+    await pipe.jpeg({ quality: q, mozjpeg: true, progressive: true }).toFile(join(OUT, `${name}${suffix}.jpg`));
   }
   const meta = await sharp(join(OUT, `${name}.jpg`)).metadata();
   const sm = await sharp(join(OUT, `${name}-sm.jpg`)).metadata();
   manifest[name] = { w: meta.width, h: meta.height, smW: sm.width, src: original };
-  console.log(name.padEnd(20), `${meta.width}x${meta.height}`);
+  console.log(name.padEnd(20), `${meta.width}x${meta.height}`,
+    graded ? `tone sat ${saturation.toFixed(2)} contr ${contr.toFixed(2)} bright ${brightness.toFixed(2)}` : '');
 }
 // Dimensions manifest consumed by src/components/Img.astro (prevents layout shift)
 writeFileSync('src/data/media-v2.json', JSON.stringify(manifest, null, 2) + '\n');
