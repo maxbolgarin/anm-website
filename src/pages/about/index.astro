@@ -9,7 +9,7 @@
  * does NOT cover: who we are, the city-scale location, the tenants, the
  * history, and the questions search engines are asked.
  *
- * The previous three-page structure stays at /about/v1/ for comparison.
+ * Replaces the previous three-page structure (the English site still has it).
  */
 import BaseLayout from '@layouts/BaseLayout.astro';
 import PageHeader from '@components/PageHeader.astro';
@@ -20,7 +20,6 @@ import TrustSection from '@components/sections/TrustSection.astro';
 import FaqSection from '@components/sections/FaqSection.astro';
 import LocationContacts from '@components/LocationContacts.astro';
 import ContactCTA from '@components/ContactCTA.astro';
-import DemoSwitch from '@components/DemoSwitch.astro';
 import { buildings } from '@data/buildings';
 import { absoluteUrl } from '@utils/seo';
 
@@ -66,7 +65,9 @@ const t = {
     { year: '2006', title: 'Начало реконструкции', description: 'Принято решение о сохранении исторического здания 1855 года. Совместно с архитектурным бюро «INTERCOLUMNIUM» разработан проект реконструкции бизнес-лофта.' },
     { year: '2009', title: 'Открытие бизнес-лофта «Фидель»', description: 'Завершена реконструкция и введён в эксплуатацию бизнес-лофт класса B+. С момента открытия заполняемость поддерживается на уровне 100%.' },
     { year: '2019', title: 'Новый этап редевелопмента', description: 'Начало работ по редевелопменту территории с целью возведения новых объектов коммерческой недвижимости, реконструкция и модернизация инженерных систем.' },
+    { year: '2023', title: 'Строительство Большого Смоленского моста', description: 'Рядом с территорией началось строительство разводного моста через Неву. Он свяжет Невский район с правым берегом напрямую — это сокращает путь до Малой Охты и КАД и повышает транспортную доступность квартала для сотрудников и клиентов.' },
   ],
+  detailAlt: 'Кирпичный фасад бизнес-лофта «Фидель»: ряд арочных окон',
   faqEyebrow: 'Вопросы',
   faqTitle: 'Офисы у м. Елизаровская: частые вопросы',
   faq: [
@@ -104,7 +105,8 @@ const timelineImages: { src: string; focus?: string }[] = [
   { src: '/history/_DSC3708.jpg' },
   { src: '/history/3D_Isometric_Map_In_a_architectural_visualization_style_this_7tyc4192.png' },
   { src: '/history/вид слева.JPG' },
-  { src: '/history/image_2026-03-24_17-51-39.png' },
+  { src: '/history/planning to develop warm.png' },
+  { src: '/history/bridge-2023.jpg' },
 ];
 
 const mapMarkers = buildings.map((b) => ({
@@ -186,6 +188,9 @@ const jsonLd = [
     <div class="container about-intro__grid">
       <div class="about-intro__main" data-reveal>
         <h2 id="about-intro-title">{t.introTitle}</h2>
+        <figure class="about-intro__detail" data-reveal style="--reveal-delay: 160ms">
+          <Img src="/fidel/fidel-facade-band.jpg" alt={t.detailAlt} sizes="(min-width: 1024px) 45vw, 100vw" />
+        </figure>
       </div>
       <div class="about-intro__text" data-reveal style="--reveal-delay: 100ms">
         {t.intro.map((p) => <p>{p}</p>)}
@@ -199,7 +204,7 @@ const jsonLd = [
     </div>
   </section>
 
-  <section class="section section--warm city" aria-labelledby="city-title">
+  <section class="section section--warm city" id="location" aria-labelledby="city-title">
     <div class="container">
       <div class="city__head" data-reveal>
         <div>
@@ -225,9 +230,9 @@ const jsonLd = [
     </div>
   </section>
 
-  <TrustSection locale="ru" tone="dark" />
+  <ManagementServices locale="ru" tone="light" />
 
-  <ManagementServices locale="ru" />
+  <TrustSection locale="ru" />
 
   <section class="section section--warm history" id="history" aria-labelledby="history-title">
     <div class="container">
@@ -255,14 +260,19 @@ const jsonLd = [
     </div>
   </section>
 
-  <FaqSection items={t.faq} eyebrow={t.faqEyebrow} title={t.faqTitle} />
+  <FaqSection items={t.faq} title={t.faqTitle} />
 
   <ContactCTA />
 
-  <DemoSwitch current="new" />
 </BaseLayout>
 
 <style>
+  /* Management services and tenants sit on the same ground here, so the seam
+     between them is one section space, not two stacked ones. */
+  :global(.mgmt--light + .trust) {
+    padding-top: 0;
+  }
+
   .address {
     display: flex;
     flex-wrap: wrap;
@@ -307,6 +317,19 @@ const jsonLd = [
   .about-intro__main h2 {
     font-size: var(--text-h2);
     max-width: 22ch;
+  }
+
+  /* a narrow band of the Fidel brickwork, the width of the heading above it */
+  .about-intro__detail {
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    aspect-ratio: 3.2 / 1;
+    overflow: hidden;
+  }
+
+  .about-intro__detail :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .about-intro__text {
@@ -417,9 +440,9 @@ const jsonLd = [
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--grid-gap);
     row-gap: var(--space-lg);
-    /* the title runs three lines — the supporting text sits at its foot
-       instead of leaving a void beneath it */
-    align-items: end;
+    /* the supporting text drops to its own row, starting where the title ends
+       and on the same line as the right-hand cards below */
+    align-items: start;
     margin-bottom: clamp(3rem, 6vw, 5rem);
   }
 
@@ -437,7 +460,8 @@ const jsonLd = [
   }
 
   .history__lead {
-    grid-column: 8 / 13;
+    grid-column: 7 / 13;
+    grid-row: 2;
     margin: 0;
     font-size: var(--text-small);
     line-height: 1.8;
@@ -479,6 +503,12 @@ const jsonLd = [
   .timeline__item:nth-child(even) {
     margin-top: clamp(3.5rem, 11vw, 12rem);
     margin-bottom: calc(-1 * clamp(3.5rem, 11vw, 12rem));
+  }
+
+  /* the last card keeps its height in the flow, otherwise the section's warm
+     ground ends above it */
+  .timeline__item:last-child {
+    margin-bottom: 0;
   }
 
   .timeline__card {
@@ -532,6 +562,10 @@ const jsonLd = [
     .history__head > div,
     .history__lead {
       grid-column: 1 / 13;
+    }
+
+    .history__lead {
+      grid-row: auto;
     }
 
     .city__facts {

@@ -1,0 +1,131 @@
+/* ─────────────────────────────────────────────────────────────
+   TEMPORARY — dark previews of the site. Three variants, loaded
+   only when the URL carries ?dark (see BaseLayout):
+     ?dark        ink   — near-black + gold, burgundy on actions
+     ?dark=wine   wine  — black with a burgundy cast
+     ?dark=slate  slate — brand grey #3F4F55 darkened, silver accents
+   Contrast is held above WCAG AA: body text ≥ 4.5:1, large text and
+   interactive borders ≥ 3:1 against whatever sits behind them.
+   Delete this file and the loader in BaseLayout once a look is chosen.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── ink (default) ───────────────────────────────────────────── */
+:root[data-dark] {
+  --d-bg: #0A0A0B;
+  --d-surface: #111113;
+  --d-card: #17171A;
+  --d-text: #F4F2EE;          /* 17.7:1 on bg */
+  --d-secondary: #BFBCB5;     /* 10.4:1 */
+  --d-muted: #97938C;         /*  6.5:1 */
+  --d-accent: #D2A94E;        /*  9.0:1 — gold, lifted for dark */
+  --d-hairline: rgba(244, 242, 238, 0.13);
+  --d-border: #767680;        /*  4.4:1 — interactive outlines */
+  --d-cta: #9E1C42;
+  --d-cta-edge: #C62B55;      /*  3.7:1 — gives the button a visible boundary */
+  --d-cta-hover: #B52550;
+}
+
+/* ── wine ────────────────────────────────────────────────────── */
+:root[data-dark='wine'] {
+  --d-bg: #0B0608;
+  --d-surface: #140C10;
+  --d-card: #1C1217;
+  --d-text: #F6EFF1;          /* 17.8:1 */
+  --d-secondary: #C6B6BB;     /* 10.4:1 */
+  --d-muted: #9E8E94;         /*  6.5:1 */
+  --d-accent: #D98BA3;        /*  7.8:1 — burgundy raised until it reads as text */
+  --d-hairline: rgba(246, 239, 241, 0.14);
+  --d-border: #8A6A74;
+  --d-cta: #9E1C42;
+  --d-cta-edge: #C62B55;
+  --d-cta-hover: #B52550;
+}
+
+/* ── slate ───────────────────────────────────────────────────── */
+:root[data-dark='slate'] {
+  --d-bg: #0D1113;
+  --d-surface: #141A1D;
+  --d-card: #1C2428;
+  --d-text: #EEF2F3;          /* 16.8:1 */
+  --d-secondary: #B9C3C7;     /* 10.6:1 */
+  --d-muted: #93A0A5;         /*  7.1:1 */
+  --d-accent: #9EA8AD;        /* 11.7:1 — brand silver carries the eyebrows */
+  --d-hairline: rgba(238, 242, 243, 0.14);
+  --d-border: #9EA8AD;
+  --d-cta: #8A1538;           /* brand burgundy stays exact against cool grey */
+  --d-cta-edge: #C62B55;
+  --d-cta-hover: #A81B46;
+}
+
+/* ── shared mapping onto the site's own tokens ───────────────── */
+:root[data-dark] {
+  --color-ink: var(--d-text);
+  --color-text-primary: var(--d-text);
+  --color-text-secondary: var(--d-secondary);
+  --color-text-muted: var(--d-muted);
+  --color-text-inverse: var(--d-bg);
+
+  --color-line: var(--d-hairline);
+  --color-line-strong: var(--d-border);
+
+  --color-surface-white: var(--d-bg);
+  --color-surface-warm: var(--d-surface);
+  --color-surface-dark: var(--d-card);
+  --color-surface-dark-2: var(--d-surface);
+
+  --color-accent: var(--d-accent);
+  --color-cta: var(--d-cta);
+  --color-cta-hover: var(--d-cta-hover);
+
+  --shadow-sm: none;
+  --shadow-md: 0 10px 30px -12px rgba(0, 0, 0, 0.85);
+  --shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.95);
+}
+
+[data-dark] body,
+[data-dark] { background: var(--d-bg); color: var(--d-text); }
+
+[data-dark] .section--warm,
+[data-dark] .trust { background: var(--d-surface) !important; }
+
+/* White cards riding over photographs: a hairline replaces the drop
+   shadow, which does nothing on a dark ground. */
+[data-dark] .showcase__card,
+[data-dark] .teaser__card,
+[data-dark] .timeline__card,
+[data-dark] .header__dropdown-list {
+  background: var(--d-card) !important;
+  outline: 1px solid var(--d-hairline);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.95) !important;
+}
+
+[data-dark] .header.is-scrolled,
+[data-dark] .header--solid,
+[data-dark] .header:not(.header--overlay) {
+  background: color-mix(in srgb, var(--d-bg) 88%, transparent) !important;
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--d-hairline);
+}
+
+/* Tenant logos are dark artwork made for a white ground. */
+[data-dark] .trust:not(.trust--dark) .trust__logo img { filter: brightness(0) invert(1); opacity: 0.7; }
+
+/* Keeps photographs from glowing against near-black. */
+[data-dark] .section img,
+[data-dark] figure img { filter: brightness(0.94) saturate(0.96); }
+
+[data-dark] .btn--primary {
+  background: var(--d-cta);
+  border: 1px solid var(--d-cta-edge);
+  color: #fff;                      /* 7.8:1 on the fill */
+}
+[data-dark] .btn--primary:hover { background: var(--d-cta-hover); }
+[data-dark] .btn--light { background: var(--d-text); border-color: var(--d-text); color: var(--d-bg); }
+[data-dark] .btn--outline,
+[data-dark] .btn--secondary { border-color: var(--d-border); color: var(--d-text); }
+
+/* Picture frames: in the light theme the keyline and the photo placeholder are
+   white, which on a dark ground reads as a glowing border. */
+[data-dark] .showcase__tile--1 .showcase__tile-media,
+[data-dark] .showcase__tile--3 .showcase__tile-media { outline-color: var(--d-bg) !important; }
+[data-dark] .amenities__frame { background: var(--d-surface) !important; }

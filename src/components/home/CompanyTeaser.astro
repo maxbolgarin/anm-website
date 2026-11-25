@@ -17,7 +17,6 @@ const prefix = isEn ? '/en' : '';
 
 const t = isEn
   ? {
-      eyebrow: 'The company',
       title: 'For over 20 years we have been creating a comfortable environment for business',
       text: 'ANM is a development and management company transforming a former industrial site on Obukhovskoy Oborony Avenue into a modern business quarter. The redevelopment concept was created by the British architectural practice Horan Keoghan Ryan: historic buildings keep their character and gain contemporary engineering and comfort.',
       stats: [
@@ -30,7 +29,6 @@ const t = isEn
       alt: 'Aerial view of the Aleksandro-Nevskaya Manufaktura territory on the Neva',
     }
   : {
-      eyebrow: 'О компании',
       title: 'Более 20 лет создаём комфортную среду для бизнеса',
       text: 'АНМ — девелоперская и управляющая компания, которая превращает бывшую промышленную территорию на проспекте Обуховской Обороны в современный деловой квартал. Концепция редевелопмента разработана британским бюро Horan Keoghan Ryan: исторические здания сохраняют характер и получают современную инженерию и комфорт.',
       stats: [
@@ -44,7 +42,7 @@ const t = isEn
     };
 ---
 
-<section class="teaser" aria-labelledby="teaser-title">
+<section class="teaser section--warm" aria-labelledby="teaser-title">
   <div class="teaser__inner container-wide">
     <figure class="teaser__media figure" data-reveal>
       <Img name="territory-aerial-2" alt={t.alt} sizes="(min-width: 1024px) 75vw, 100vw" />
@@ -52,7 +50,6 @@ const t = isEn
     </figure>
 
     <div class="teaser__card" data-reveal style="--reveal-delay: 120ms">
-      <span class="eyebrow">{t.eyebrow}</span>
       <h2 class="teaser__title" id="teaser-title">{t.title}</h2>
       <p class="teaser__text">{t.text}</p>
       <dl class="teaser__stats">
@@ -63,7 +60,7 @@ const t = isEn
           </div>
         ))}
       </dl>
-      <a href={withBase(`${prefix}/about/company/`)} class="link-arrow">{t.link}</a>
+      <a href={withBase(isEn ? '/en/about/company/' : '/about/#history')} class="link-arrow">{t.link}</a>
     </div>
   </div>
 </section>
@@ -106,10 +103,6 @@ const t = isEn
     padding: clamp(2rem, 3.6vw, 3.75rem);
     background: #fff;
     box-shadow: 0 30px 80px -40px rgba(20, 20, 20, 0.25);
-  }
-
-  .teaser__card .eyebrow {
-    margin-bottom: 1rem;
   }
 
   .teaser__title {

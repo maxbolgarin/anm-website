@@ -49,6 +49,8 @@ const d = {
 const photos = [...show.collage, ...show.gallery].map((p) => ({
   ...p,
   name: p.innerName ?? p.name,
+  caption: (p.innerName && p.innerCaption) || p.caption,
+  alt: (p.innerName && p.innerAlt) || p.alt,
   zoom: p.innerName ? p.innerZoom : undefined,
 }));
 const heroName = show.hero.innerName ?? show.hero.name;
@@ -62,7 +64,6 @@ const t = isEn
   ? {
       title: `${d.fullName} — Class ${b.class} Offices near Elizarovskaya Metro | ANM`,
       description: `${d.fullName} at ${d.shortAddress}: ${d.stats[1].value} m², ${d.stats[0].value} floors, ${d.walk} min walk from ${d.metro} metro. Office rental directly from the owner.`,
-      classLabel: 'class',
       offices: 'Available offices',
       route: 'How to get here',
       walk: `${d.walk} min walk`,
@@ -87,7 +88,6 @@ const t = isEn
   : {
       title: `${d.fullName} — аренда офисов класса ${b.class} у м. Елизаровская | АНМ`,
       description: `${d.fullName} на ${d.shortAddress}: ${d.stats[1].value} м², ${d.stats[0].value} этажей, ${d.walk} минут пешком от м. ${d.metro}. Аренда офисов напрямую от собственника.`,
-      classLabel: 'класс',
       offices: 'Свободные офисы',
       route: 'Как добраться',
       walk: `${d.walk} минут пешком`,
@@ -142,7 +142,6 @@ const jsonLd: object[] = [
   <header class="bh">
     <div class="container bh__head">
       <div class="bh__title-wrap" data-reveal>
-        <span class="eyebrow">{d.kind} · {t.classLabel} {b.class}</span>
         <h1 class="bh__title">{d.name}</h1>
       </div>
       <div class="bh__aside" data-reveal style="--reveal-delay: 120ms">
@@ -334,10 +333,6 @@ const jsonLd: object[] = [
 
   .bh__title-wrap {
     grid-column: 1 / 8;
-  }
-
-  .bh__title-wrap .eyebrow {
-    margin-bottom: 0.75rem;
   }
 
   .bh__title {

@@ -1,7 +1,8 @@
 ---
 /**
- * Management company services — dark editorial section
- * (the "professionals for professionals" voice of the brand layout).
+ * Management company services — the "professionals for professionals" block.
+ * Dark by default; `tone="light"` puts it on the page's own ground, which is
+ * what the one-page «О компании» uses.
  */
 import type { Locale } from '@utils/locale';
 
@@ -9,10 +10,12 @@ interface Props {
   locale: Locale;
   title?: string;
   lead?: string;
+  tone?: 'dark' | 'light';
 }
 
-const { locale } = Astro.props;
+const { locale, tone = 'dark' } = Astro.props;
 const isEn = locale === 'en';
+const isLight = tone === 'light';
 
 const t = isEn
   ? {
@@ -45,7 +48,7 @@ const t = isEn
 const { title = t.title, lead = t.lead } = Astro.props;
 ---
 
-<section class="mgmt section section--dark" aria-labelledby="mgmt-title">
+<section class:list={['mgmt', 'section', isLight ? 'mgmt--light' : 'section--dark']} aria-labelledby="mgmt-title">
   <div class="container">
     <div class="mgmt__head">
       <div data-reveal>
@@ -68,6 +71,16 @@ const { title = t.title, lead = t.lead } = Astro.props;
 </section>
 
 <style>
+  /* Colours run through local properties so the light variant is one block. */
+  .mgmt {
+    --mgmt-ink: #fff;
+    --mgmt-body: rgba(255, 255, 255, 0.66);
+    --mgmt-text: rgba(255, 255, 255, 0.62);
+    --mgmt-num: rgba(255, 255, 255, 0.45);
+    --mgmt-line: rgba(255, 255, 255, 0.16);
+    --mgmt-eyebrow: #c9a15a;
+  }
+
   .mgmt__head {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -81,11 +94,21 @@ const { title = t.title, lead = t.lead } = Astro.props;
     grid-column: 1 / 8;
   }
 
+  /* On the page's own light ground the brand gold has to darken to stay AA. */
+  .mgmt--light {
+    --mgmt-ink: var(--color-ink);
+    --mgmt-body: var(--color-text-secondary);
+    --mgmt-text: var(--color-text-secondary);
+    --mgmt-num: var(--color-text-muted);
+    --mgmt-line: var(--color-line);
+    --mgmt-eyebrow: var(--color-accent);
+  }
+
   .mgmt__eyebrow {
     display: block;
     margin-bottom: 1rem;
     font-size: var(--text-small);
-    color: #c9a15a;
+    color: var(--mgmt-eyebrow);
   }
 
   .mgmt__title {
@@ -93,7 +116,7 @@ const { title = t.title, lead = t.lead } = Astro.props;
     font-size: var(--text-h1);
     font-weight: var(--weight-thin);
     letter-spacing: -0.04em;
-    color: #fff;
+    color: var(--mgmt-ink);
   }
 
   .mgmt__lead {
@@ -101,7 +124,7 @@ const { title = t.title, lead = t.lead } = Astro.props;
     margin: 0;
     font-size: var(--text-small);
     line-height: 1.75;
-    color: rgba(255, 255, 255, 0.66);
+    color: var(--mgmt-body);
   }
 
   .mgmt__list {
@@ -113,7 +136,7 @@ const { title = t.title, lead = t.lead } = Astro.props;
 
   .mgmt__item {
     padding-top: 1.25rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid var(--mgmt-line);
   }
 
   .mgmt__num {
@@ -121,7 +144,7 @@ const { title = t.title, lead = t.lead } = Astro.props;
     margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
     font-size: var(--text-micro);
     letter-spacing: 0.06em;
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--mgmt-num);
   }
 
   .mgmt__name {
@@ -129,7 +152,7 @@ const { title = t.title, lead = t.lead } = Astro.props;
     font-size: clamp(1.25rem, 1.7vw, 1.625rem);
     font-weight: var(--weight-light);
     letter-spacing: -0.02em;
-    color: #fff;
+    color: var(--mgmt-ink);
   }
 
   .mgmt__text {
@@ -137,7 +160,7 @@ const { title = t.title, lead = t.lead } = Astro.props;
     margin: 0;
     font-size: var(--text-small);
     line-height: 1.7;
-    color: rgba(255, 255, 255, 0.62);
+    color: var(--mgmt-text);
   }
 
   @media (max-width: 1023px) {

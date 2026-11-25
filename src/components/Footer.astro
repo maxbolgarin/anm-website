@@ -79,8 +79,8 @@ const t = isEn
         <h2 class="footer__heading">{t.company}</h2>
         <ul class="footer__list">
           <li><a href={withBase(`${prefix}/about/`)} class="footer__link">{t.about}</a></li>
-          <li><a href={withBase(`${prefix}/about/company/`)} class="footer__link">{t.history}</a></li>
-          <li><a href={withBase(`${prefix}/territory/`)} class="footer__link">{t.location}</a></li>
+          <li><a href={withBase(isEn ? '/en/about/company/' : '/about/#history')} class="footer__link">{t.history}</a></li>
+          <li><a href={withBase(isEn ? '/en/territory/' : '/about/#location')} class="footer__link">{t.location}</a></li>
           <li><a href={withBase(`${prefix}/contacts/`)} class="footer__link">{t.contacts}</a></li>
         </ul>
       </div>

@@ -469,6 +469,16 @@
   grid-row: 1 / 3;
 }
 
+/* With the lead tile taking two columns, odd counts would leave a hole in the
+   bottom row — the last photograph widens to close it. */
+.office-detail__mosaic--4 .office-detail__tile:last-child {
+  grid-column: 1 / 4;
+}
+
+.office-detail__mosaic--5 .office-detail__tile:last-child {
+  grid-column: span 2;
+}
+
 .office-detail__more {
   position: absolute;
   inset: 0;
@@ -479,6 +489,23 @@
   font-weight: var(--weight-light);
   color: #fff;
   background: rgba(20, 20, 20, 0.5);
+}
+
+/* From two columns up, the mosaic stretches to the height of the text beside
+   it, so both columns end on the same line instead of the photos stopping short. */
+@media (min-width: 1024px) {
+  .office-detail__layout {
+    align-items: stretch;
+  }
+
+  .office-detail__media {
+    display: grid;
+  }
+
+  .office-detail__mosaic {
+    height: 100%;
+    grid-auto-rows: minmax(clamp(6rem, 9vw, 9rem), 1fr);
+  }
 }
 
 .office-detail__placeholder {

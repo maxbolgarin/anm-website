@@ -131,6 +131,7 @@ const orgJsonLd = {
   <meta name="theme-color" content="#141414" />
   <script is:inline>document.documentElement.classList.add('js');</script>
 
+
   <title>{title}</title>
   <meta name="description" content={description} />
 
@@ -165,6 +166,17 @@ const orgJsonLd = {
   {jsonLdList.map((item) => (
     <script type="application/ld+json" set:html={JSON.stringify(item)} />
   ))}
+
+  <!-- TEMPORARY: dark preview, only with ?dark[=wine|slate] in the URL. Remove with public/dark-preview.css. -->
+  <script is:inline define:vars={{ darkHref: withBase('/dark-preview.css') + '?v=4' }}>
+    {
+      const m = location.search.match(/[?&]dark(?:=([a-z]+))?/);
+      if (m) {
+        document.documentElement.setAttribute('data-dark', m[1] || 'ink');
+        document.write('<link rel="stylesheet" href="' + darkHref + '">');
+      }
+    }
+  </script>
 </head>
 <body class:list={{ 'has-header-overlay': headerOverlay }}>
   <a href="#main" class="skip-link">{locale === 'en' ? 'Skip to content' : 'Перейти к содержанию'}</a>

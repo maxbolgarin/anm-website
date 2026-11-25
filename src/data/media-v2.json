@@ -153,7 +153,7 @@
     "w": 2000,
     "h": 1493,
     "smW": 1000,
-    "src": "/New photos/ANM_shadow_ABK_fix2.png"
+    "src": "/New photos/ANM_shadow_ABK_fix3.png"
   },
   "anm-exterior": {
     "w": 2000,
@@ -168,10 +168,10 @@
     "src": "/abk/abk2.jpg"
   },
   "anm-cafe-counter": {
-    "w": 1384,
-    "h": 892,
+    "w": 2000,
+    "h": 2500,
     "smW": 1000,
-    "src": "/abk/photo_2026-03-16 21.24.20.jpeg"
+    "src": "/abk/cafe-interior.jpg"
   },
   "anm-cafe": {
     "w": 2000,
@@ -198,10 +198,10 @@
     "src": "/abk/abk_lift3.jpg"
   },
   "anm-arch": {
-    "w": 1402,
-    "h": 977,
+    "w": 1200,
+    "h": 800,
     "smW": 1000,
-    "src": "/abk/sme_6510.png"
+    "src": "/abk/sme_6510-full.jpg"
   },
   "anm-corridor": {
     "w": 1500,
@@ -228,16 +228,16 @@
     "src": "/abk/3D_Isometric_Map_In_a_modern_office_style_this_scene_features_a.jpg"
   },
   "anm-dining": {
-    "w": 2000,
-    "h": 1335,
+    "w": 1811,
+    "h": 1208,
     "smW": 1000,
-    "src": "/abk/3D_Isometric_Map_An_empty_restaurant_dining_area_is_depicted_with.png"
+    "src": "/abk/anm-dining-crop.jpg"
   },
   "territory-parking": {
-    "w": 2000,
-    "h": 1500,
+    "w": 1543,
+    "h": 1929,
     "smW": 1000,
-    "src": "/фото бц/web (81).jpg"
+    "src": "/New photos/parking-aerial-crop.jpg"
   },
   "territory-neva": {
     "w": 2000,
@@ -437,10 +437,52 @@
     "smW": 1000,
     "src": "/history/вид слева.JPG"
   },
-  "p-90420777f8": {
+  "p-2b885f6b63": {
+    "w": 2000,
+    "h": 2500,
+    "smW": 1000,
+    "src": "/abk/cafe-interior.jpg"
+  },
+  "fidel-brickwork": {
+    "w": 2000,
+    "h": 1334,
+    "smW": 1000,
+    "src": "/fidel/fidel-facade-perspective.jpg"
+  },
+  "anm-meeting-room": {
+    "w": 1971,
+    "h": 1478,
+    "smW": 1000,
+    "src": "/abk/abk-meeting-room-crop.jpg"
+  },
+  "p-259953b5ea": {
+    "w": 1434,
+    "h": 1792,
+    "smW": 1000,
+    "src": "/abk/anm-cafe-right.jpg"
+  },
+  "p-0aeeeb4a17": {
+    "w": 1159,
+    "h": 772,
+    "smW": 1000,
+    "src": "/history/bridge-2023.jpg"
+  },
+  "p-a31fe96ee9": {
+    "w": 2000,
+    "h": 625,
+    "smW": 1000,
+    "src": "/fidel/fidel-facade-band.jpg"
+  },
+  "p-3b76db99a9": {
     "w": 859,
     "h": 761,
     "smW": 859,
-    "src": "/history/image_2026-03-24_17-51-39.png"
+    "src": "/history/planning to develop warm.png"
+  },
+  "p-72949eac9e": {
+    "w": 2000,
+    "h": 1500,
+    "smW": 1000,
+    "src": "/New photos/DJI_20260915071350_0007_D-HDR.jpg"
   }
 }

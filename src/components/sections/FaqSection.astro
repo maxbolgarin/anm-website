@@ -11,7 +11,7 @@ interface FaqItem {
 
 interface Props {
   items: FaqItem[];
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   id?: string;
   /** Open the first item by default */
@@ -36,7 +36,7 @@ const jsonLd = {
   <section class="section faq" id={id} aria-labelledby={headingId}>
     <div class="container faq__grid">
       <div class="faq__head" data-reveal>
-        <span class="eyebrow">{eyebrow}</span>
+        {eyebrow && <span class="eyebrow">{eyebrow}</span>}
         <h2 id={headingId}>{title}</h2>
       </div>
       <div class="faq__list">

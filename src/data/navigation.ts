@@ -27,8 +27,8 @@ export const mainNav: NavItem[] = [
     label: 'О компании',
     href: '/about/',
     children: [
-      { label: 'Компания и история', href: '/about/company/' },
-      { label: 'Локация и территория', href: '/territory/' },
+      { label: 'Компания и история', href: '/about/#history' },
+      { label: 'Локация и территория', href: '/about/#location' },
     ],
   },
   { label: 'Контакты', href: '/contacts/' },

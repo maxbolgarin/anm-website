@@ -446,8 +446,11 @@ function OfficeDetailView({
   const isPlan = (p: string) => /plan/i.test(p);
   const photos = [...office.photos.filter((p) => !isPlan(p)), ...office.photos.filter(isPlan)];
   const planIndex = photos.findIndex(isPlan);
-  const tiles = photos.slice(0, 6);
-  const hiddenCount = photos.length - tiles.length;
+  /* The mosaic shows photographs only — the floor plan has its own place in
+     the terms band below, and showing it twice read as a duplicate. */
+  const gallery = photos.filter((p) => !isPlan(p));
+  const tiles = gallery.slice(0, 6);
+  const hiddenCount = gallery.length - tiles.length;
 
   const specs: { label: string; value: string }[] = [
     { label: isEn ? 'Area, m²' : 'Площадь, м²', value: area },

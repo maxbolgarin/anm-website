@@ -1,5 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { withBase } from '@utils/withBase';
+import { CAR_ROUTES, WALK_ROUTES, MAP_W, MAP_H, type Route } from '@data/territory-routes';
+
+/** Points → an SVG polyline in the map's own coordinate space. */
+const toPath = (route: Route) =>
+  route.points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
 
 interface FacilityPin {
   id: string;
@@ -139,9 +144,10 @@ interface Props {
 
 export default function TerritoryMap({ locale = 'ru' }: Props) {
   const isEn = locale === 'en';
-  // Optimised copies of 'ANM map with lines.png' (27 MB source) — same image, same aspect ratio
-  const territoryMapImage = withBase('/territory/territory-map-2400.jpg');
-  const territoryMapSrcSet = `${withBase('/territory/territory-map-1400.jpg')} 1400w, ${territoryMapImage} 2400w`;
+  // Clean render — the routes are drawn over it from src/data/territory-routes.ts,
+  // so they can be changed without re-exporting the image.
+  const territoryMapImage = withBase('/territory/territory-map-clean-2400.jpg');
+  const territoryMapSrcSet = `${withBase('/territory/territory-map-clean-1400.jpg')} 1400w, ${territoryMapImage} 2400w`;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
@@ -437,6 +443,76 @@ export default function TerritoryMap({ locale = 'ru' }: Props) {
           }}>
             <span style={{ color: '#6B6B6B', fontSize: '14px' }}>{isEn ? 'Loading map...' : 'Загрузка карты...'}</span>
           </div>
+        )}
+
+        {/* Routes overlay — scales with the image, so it holds at every width
+            and inside the mobile pinch-zoom. Geometry: src/data/territory-routes.ts */}
+        {imageLoaded && (
+          <svg
+            viewBox={`0 0 ${MAP_W} ${MAP_H}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              pointerEvents: 'none',
+              // A hair of shadow is what keeps a thin line readable over both
+              // pale asphalt and dark trees, without thickening it.
+              filter: 'drop-shadow(0 1.5px 2px rgba(20, 20, 20, 0.45))',
+            }}
+          >
+            <defs>
+              {CAR_ROUTES.filter((r) => r.fade).map((route) => {
+                const [x1, y1] = route.points[0];
+                const [x2, y2] = route.points[route.points.length - 1];
+                return (
+                  <linearGradient
+                    key={`fade-${route.id}`}
+                    id={`route-fade-${route.id}`}
+                    gradientUnits="userSpaceOnUse"
+                    x1={x1} y1={y1} x2={x2} y2={y2}
+                  >
+                    <stop offset="0" stopColor="#C1253F" stopOpacity="0" />
+                    <stop offset="0.32" stopColor="#C1253F" stopOpacity="0.85" />
+                    <stop offset="0.55" stopColor="#C1253F" stopOpacity="1" />
+                  </linearGradient>
+                );
+              })}
+            </defs>
+
+            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+              {CAR_ROUTES.map((route) => (
+                <path
+                  key={`car-${route.id}`}
+                  d={toPath(route)}
+                  stroke={route.fade ? `url(#route-fade-${route.id})` : '#C1253F'}
+                  strokeWidth={5.5}
+                />
+              ))}
+              {/* Each dot gets a thin dark ring: it holds its own on pale sand
+                  paths and on bright asphalt without making the dot heavier. */}
+              {WALK_ROUTES.map((route) => (
+                <path
+                  key={`walk-ring-${route.id}`}
+                  d={toPath(route)}
+                  stroke="rgba(52, 34, 8, 0.55)"
+                  strokeWidth={10.5}
+                  strokeDasharray="0.1 24"
+                />
+              ))}
+              {WALK_ROUTES.map((route) => (
+                <path
+                  key={`walk-${route.id}`}
+                  d={toPath(route)}
+                  stroke="#E6A83F"
+                  strokeWidth={7}
+                  strokeDasharray="0.1 24"
+                />
+              ))}
+            </g>
+          </svg>
         )}
 
         {/* Pins overlay */}

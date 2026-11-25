@@ -31,7 +31,6 @@ const routeLinks = buildings.map((b) => {
 
 const t = isEn
   ? {
-      eyebrow: 'Contacts',
       title: 'We are always in touch',
       getHere: 'How to get here',
       metro: 'Elizarovskaya',
@@ -47,7 +46,6 @@ const t = isEn
       yandex: 'Yandex Maps',
     }
   : {
-      eyebrow: 'Контакты',
       title: 'Мы всегда на связи',
       getHere: 'Как добраться',
       metro: 'Елизаровская',
@@ -69,7 +67,6 @@ const t = isEn
     <div class="loc__grid">
       {!routesOnly && (
         <div class="loc__head" data-reveal>
-          <span class="eyebrow">{t.eyebrow}</span>
           <h2 class="loc__title" id="loc-title">{t.title}</h2>
         </div>
       )}
@@ -173,10 +170,6 @@ const t = isEn
 
   .loc__head {
     grid-column: 1 / 13;
-  }
-
-  .loc__head .eyebrow {
-    margin-bottom: 1rem;
   }
 
   .loc__title {

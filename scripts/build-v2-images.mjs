@@ -40,22 +40,26 @@ const SOURCES = {
   // ── ANM (АБК) ──
   'anm-panorama':     'New photos/better quality front.png',
   'anm-facade-autumn':'New photos/Anm_shadows_remove2.png',
-  'anm-main-view':    'New photos/ANM_shadow_ABK_fix2.png',
+  'anm-main-view':    'New photos/ANM_shadow_ABK_fix3.png',
   'anm-exterior':     'abk/img_4844_mini.jpg',
   'anm-reception':    'abk/abk2.jpg',
-  'anm-cafe-counter': 'abk/photo_2026-03-16 21.24.20.jpeg',
+  'anm-cafe-counter': 'abk/cafe-interior.jpg',
   'anm-cafe':         'abk/3D_Isometric_Map_In_a_modern_cafe_style_a_dark_wood_counter_RvClOnr.png',
   'anm-coworking':    'New photos/composite (2) 2.png',
   'anm-conference':   'abk/park_2.jpg',
   'anm-lift':         'abk/abk_lift3.jpg',
-  'anm-arch':         'abk/sme_6510.png',
+  // Denoised and carefully upscaled copy — the original is only 779 px wide
+  // and the tile shows it at twice that. See TONE_OVERRIDES below.
+  'anm-arch':         'abk/sme_6510-full.jpg',
   'anm-corridor':     'images/buildings/anm/corridor-offices.jpg',
   'anm-lobby':        'abk/photo_2026-04-15 11.56.33.jpeg',
   'anm-courtyard':    'abk/3D_Isometric_Map_YuoiDpz-.png',
   'anm-office':       'abk/3D_Isometric_Map_In_a_modern_office_style_this_scene_features_a.jpg',
-  'anm-dining':       'abk/3D_Isometric_Map_An_empty_restaurant_dining_area_is_depicted_with.png',
+  // Tightened crop: anchored to the bottom edge, so the grey corner behind
+  // the bench is out of frame and the floor is kept.
+  'anm-dining':       'abk/anm-dining-crop.jpg',
   // ── Territory ──
-  'territory-parking':   'фото бц/web (81).jpg',
+  'territory-parking':   'New photos/parking-aerial-crop.jpg',
   'territory-neva':      'фото бц/Нева 3 (без водяного знака).jpg',
   'territory-aerial-morning':    'New photos/DJI_20260915071350_0007_D-HDR.jpg',
   'territory-aerial-embankment': 'New photos/DJI_20260915074229_0047_D-HDR.jpg',
@@ -63,6 +67,8 @@ const SOURCES = {
   'territory-aerial-2':  'images/home/aerial-17_5.jpg',
   'territory-aerial-3':  'images/home/aerial-6.jpg',
   'territory-aerial-4':  'images/home/aerial-20_4.jpg',
+  'fidel-brickwork':  'fidel/fidel-facade-perspective.jpg',
+  'anm-meeting-room': 'abk/abk-meeting-room-crop.jpg',
 };
 
 /**
@@ -75,10 +81,13 @@ const PATHS = [
   '/фото бц/SME_6636.JPG',
   '/fidel/photo_2026-03-16 19.41.01.jpeg',
   '/fidel/3D_Isometric_Map_QIz-MPRJ.png',
+  '/abk/cafe-interior.jpg',
+  '/abk/anm-cafe-right.jpg',
   '/fidel/dsc00480.jpg',
   '/images/infrastructure/neva-embankment.jpg',
   '/фото бц/Нева 3 (без водяного знака).jpg',
   '/New photos/new road2.png',
+  '/New photos/DJI_20260915071350_0007_D-HDR.jpg',
   '/abk/3D_Isometric_Map_The_scene_depicts_a_modern_conference_room_pNryGLWH.png',
   '/abk/photo_2026-03-16 21.24.20.jpeg',
   '/abk/abk_reception.jpg',
@@ -99,7 +108,9 @@ const PATHS = [
   '/history/_DSC3708.jpg',
   '/history/3D_Isometric_Map_In_a_architectural_visualization_style_this_7tyc4192.png',
   '/history/вид слева.JPG',
-  '/history/image_2026-03-24_17-51-39.png',
+  '/history/planning to develop warm.png',
+  '/history/bridge-2023.jpg',
+  '/fidel/fidel-facade-band.jpg',
 ];
 const hashed = (path) => 'p-' + createHash('sha1').update(path).digest('hex').slice(0, 10);
 
@@ -113,6 +124,34 @@ const hashed = (path) => 'p-' + createHash('sha1').update(path).digest('hex').sl
 const TONE = {
   lumLo: 0.44, lumHi: 0.58, contrast: 0.235, saturation: 0.3,
   capSat: 1.45, capContrast: 1.2, capBrightLo: 0.9, capBrightHi: 1.12,
+};
+
+/**
+ * Per-image tone overrides, applied on top of the automatic plan above.
+ * The automatic plan only ever adds punch, so a handful of frames that
+ * arrive colder and more saturated than the rest of the set (the history
+ * renders, the 2009 Fidel shot) are pulled back by hand. Keyed by source
+ * path. `warmth` above 1 lifts the reds and drops the blues at roughly
+ * constant luminance. Keep in sync with the files in public/images/v2.
+ */
+const TONE_OVERRIDES = {
+  '/history/3D_Isometric_Map_In_a_vintage_industrial_style_a_large_textile_Z2ehCCb2.png':
+    { saturation: 0.80, contrast: 0.95, brightness: 1.18 },
+  '/history/3D_Isometric_Map_MoUcVrn8.png':
+    { saturation: 0.86, warmth: 0.98 },
+  // Interiors with warm beige walls: the automatic plan pushes them pink.
+  '/abk/sme_6510-full.jpg':
+    { saturation: 0.95, contrast: 0.85 },
+  '/history/_DSC3708.jpg':
+    { saturation: 0.78, contrast: 0.85, brightness: 1.07, warmth: 1.34 },
+  '/history/3D_Isometric_Map_In_a_architectural_visualization_style_this_7tyc4192.png':
+    { saturation: 0.62, contrast: 0.84, brightness: 1.24, warmth: 1.22 },
+  // Flat line drawing: the automatic plan would push it to the saturation and
+  // contrast of a photograph, so it is cancelled out here.
+  '/history/planning to develop warm.png':
+    { saturation: 0.69, contrast: 0.83, brightness: 1.11 },
+  '/history/вид слева.JPG':
+    { saturation: 0.83, contrast: 0.95, brightness: 1.00, warmth: 1.12 },
 };
 
 async function measure(file) {
@@ -160,14 +199,25 @@ for (const [name, src, original] of entries) {
     manifest[name] = { w: meta.width, h: meta.height, smW: sm.width, src: original };
     continue;
   }
-  const { saturation, contr, brightness } = tonePlan(await measure(file));
-  const graded = saturation > 1.02 || contr > 1.02 || Math.abs(brightness - 1) > 0.02;
+  let { saturation, contr, brightness } = tonePlan(await measure(file));
+  const ov = TONE_OVERRIDES[original];
+  if (ov) {
+    saturation *= ov.saturation ?? 1;
+    contr *= ov.contrast ?? 1;
+    brightness *= ov.brightness ?? 1;
+  }
+  const warmth = ov?.warmth ?? 1;
+  const warmF = Math.sqrt(warmth);
+  const graded = Math.abs(saturation - 1) > 0.02 || Math.abs(contr - 1) > 0.02
+    || Math.abs(brightness - 1) > 0.02 || Math.abs(warmth - 1) > 0.02;
   for (const [suffix, width, q] of [['', 2000, 78], ['-sm', 1000, 76]]) {
     let pipe = sharp(file).rotate().resize({ width, withoutEnlargement: true });
     if (graded) {
+      const k = 255 * 0.5 * (1 - contr);
       pipe = pipe
         .modulate({ brightness, saturation })
-        .linear(contr, 255 * 0.5 * (1 - contr));
+        // Contrast and warmth in one pass: red scaled up, blue down.
+        .linear([contr * warmF, contr, contr / warmF], [k * warmF, k, k / warmF]);
     }
     await pipe.jpeg({ quality: q, mozjpeg: true, progressive: true }).toFile(join(OUT, `${name}${suffix}.jpg`));
   }
@@ -175,7 +225,7 @@ for (const [name, src, original] of entries) {
   const sm = await sharp(join(OUT, `${name}-sm.jpg`)).metadata();
   manifest[name] = { w: meta.width, h: meta.height, smW: sm.width, src: original };
   console.log(name.padEnd(20), `${meta.width}x${meta.height}`,
-    graded ? `tone sat ${saturation.toFixed(2)} contr ${contr.toFixed(2)} bright ${brightness.toFixed(2)}` : '');
+    graded ? `tone sat ${saturation.toFixed(2)} contr ${contr.toFixed(2)} bright ${brightness.toFixed(2)} warm ${warmth.toFixed(2)}` : '');
 }
 // Dimensions manifest consumed by src/components/Img.astro (prevents layout shift)
 writeFileSync('src/data/media-v2.json', JSON.stringify(manifest, null, 2) + '\n');

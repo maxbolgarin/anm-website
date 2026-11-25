@@ -26,10 +26,9 @@
 - [Свободные офисы — Бизнес-лофт Фидель](https://ukanm.ru/buildings/fidel/offices/)
 - [Бизнес-лофт Фидель](https://ukanm.ru/buildings/fidel/): описание, характеристики, частые вопросы
 - [Бизнес-центр АНМ](https://ukanm.ru/buildings/anm/): описание, характеристики, частые вопросы
-- [Локация и территория](https://ukanm.ru/territory/): как добраться от м. Елизаровская, инфраструктура, частые вопросы
 - [Как добраться — Фидель](https://ukanm.ru/buildings/fidel/how-to-get/)
 - [Как добраться — АНМ](https://ukanm.ru/buildings/anm/how-to-get/)
-- [О компании](https://ukanm.ru/about/)
+- [О компании](https://ukanm.ru/about/): история с 1837 года, локация и инфраструктура, как добраться от м. Елизаровская, частые вопросы
 - [Контакты](https://ukanm.ru/contacts/)
 
 ## English

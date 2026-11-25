@@ -16,6 +16,9 @@ export interface ShowcaseImage {
   innerZoom?: number;
   /** object-position for the inner-page variant (building page hero / strip) */
   innerFocus?: string;
+  /** Caption and alt for the inner-page variant, when it shows something else entirely */
+  innerCaption?: string;
+  innerAlt?: string;
 }
 
 export interface ShowcaseFeature {
@@ -116,7 +119,7 @@ const ru: BuildingShowcase[] = [
       { name: 'anm-reception', caption: 'ресепшн', alt: 'Ресепшн и турникеты бизнес-центра АНМ' },
       { name: 'anm-arch', caption: 'коридоры', alt: 'Светлый коридор с арочным проёмом', focus: '50% 78%' },
       { name: 'anm-office', caption: 'офисы', alt: 'Светлый кабинет с панорамными окнами в бизнес-центре АНМ' },
-      { name: 'anm-cafe', caption: 'кафе', alt: 'Кафе в холле бизнес-центра АНМ' },
+      { name: 'anm-cafe', innerName: 'anm-meeting-room', innerCaption: 'конференц-зал', innerAlt: 'Конференц-зал с интерактивной доской в бизнес-центре АНМ', caption: 'кафе', alt: 'Кафе в холле бизнес-центра АНМ' },
     ],
     spaceTitle: 'Место, где можно создавать и созидать',
     spaceText: [

@@ -10,11 +10,15 @@ export default defineConfig({
   site: isProduction ? 'https://ukanm.ru' : 'https://maxbolgarin.github.io',
   base: isProduction ? '/' : '/anm-website',
   output: 'static',
+  // The Russian «О компании» is one page now; the two pages it replaced keep
+  // their URLs and land on the matching section.
+  redirects: {
+    '/about/company/': `${isProduction ? '' : '/anm-website'}/about/#history`,
+    '/territory/': `${isProduction ? '' : '/anm-website'}/about/#location`,
+  },
   integrations: [
     react(),
     sitemap({
-      // /about/v1/ is the comparison copy — keep it out of the sitemap
-      filter: (page) => !page.includes('/about/v1'),
       i18n: {
         defaultLocale: 'ru',
         locales: {

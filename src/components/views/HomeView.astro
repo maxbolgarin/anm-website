@@ -7,7 +7,6 @@ import HomeHero from '@components/home/HomeHero.astro';
 import BuildingShowcase from '@components/home/BuildingShowcase.astro';
 import AmenitiesIndex from '@components/home/AmenitiesIndex.astro';
 import CompanyTeaser from '@components/home/CompanyTeaser.astro';
-import TerritoryMapIsland from '@components/TerritoryMapIsland.astro';
 import LocationContacts from '@components/LocationContacts.astro';
 import TrustSection from '@components/sections/TrustSection.astro';
 import ContactCTA from '@components/ContactCTA.astro';
@@ -30,9 +29,6 @@ const t = isEn
   ? {
       title: 'Office Rental near Elizarovskaya Metro, St. Petersburg — Business Centers on the Neva | ANM',
       description: 'Office rental near Elizarovskaya metro in St. Petersburg: Business Loft Fidel (class B+) and Business Center ANM on the Neva, a 9-minute walk, 328 parking spaces, 24/7 access. Direct lease from the owner.',
-      mapEyebrow: 'Territory map',
-      mapTitle: 'A nine-minute walk from Elizarovskaya metro',
-      mapLink: 'More about the location',
       disclosure: 'Information disclosure',
       disclosureText: 'Information subject to disclosure in accordance with the legislation of the Russian Federation.',
       disclosureLink: 'Full information',
@@ -40,9 +36,6 @@ const t = isEn
   : {
       title: 'Аренда офисов у м. Елизаровская — бизнес-центры на Неве в Санкт-Петербурге | АНМ',
       description: 'Аренда офисов у метро Елизаровская: бизнес-лофт Фидель (класс B+) и бизнес-центр АНМ на набережной Невы, 9 минут пешком, 328 машиномест, доступ 24/7. Прямая аренда от собственника.',
-      mapEyebrow: 'Карта территории',
-      mapTitle: '9 минут пешком от метро Елизаровская',
-      mapLink: 'Подробнее о локации',
       disclosure: 'Раскрытие информации',
       disclosureText: 'Информация, подлежащая раскрытию в соответствии с законодательством Российской Федерации.',
       disclosureLink: 'Полная информация',
@@ -85,24 +78,11 @@ const jsonLd = {
 
   <AmenitiesIndex locale={locale} />
 
-  <section class="section map-block" id="territory-map" aria-labelledby="map-title">
-    <div class="container">
-      <div class="map-block__head" data-reveal>
-        <span class="eyebrow">{t.mapEyebrow}</span>
-        <h2 class="map-block__title" id="map-title" style={isEn ? '--map-title-fs: min(4.25vw, 3.85rem)' : undefined}>{t.mapTitle}</h2>
-      </div>
-      <TerritoryMapIsland />
-      <div class="map-block__foot">
-        <a href={withBase(`${prefix}/territory/`)} class="link-arrow">{t.mapLink}</a>
-      </div>
-    </div>
-  </section>
-
   <LocationContacts />
 
-  <CompanyTeaser locale={locale} />
-
   <TrustSection locale={locale} />
+
+  <CompanyTeaser locale={locale} />
 
   <section class="disclosure" id="disclosure">
     <div class="container">
@@ -130,32 +110,6 @@ const jsonLd = {
     height: var(--section-space);
   }
 
-  .map-block__head {
-    margin-bottom: clamp(2rem, 4vw, 3rem);
-  }
-
-  .map-block__head .eyebrow {
-    margin-bottom: 1rem;
-  }
-
-  .map-block__title {
-    font-size: var(--text-h2);
-  }
-
-  /* From tablet up the heading runs across the full container width on one line */
-  @media (min-width: 768px) {
-    .map-block__title {
-      white-space: nowrap;
-      font-size: var(--map-title-fs, min(4.6vw, 4.2rem));
-    }
-  }
-
-  .map-block__foot {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: clamp(1.5rem, 3vw, 2.25rem);
-  }
-
   .disclosure {
     padding-block: var(--space-lg);
     border-top: 1px solid var(--color-line);
@@ -174,9 +128,4 @@ const jsonLd = {
     color: var(--color-text-secondary);
   }
 
-  @media (max-width: 767px) {
-    .map-block__foot {
-      justify-content: flex-start;
-    }
-  }
 </style>

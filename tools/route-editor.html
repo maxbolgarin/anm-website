@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Маршруты на карте территории — редактор</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --car: #C1253F;
+    --walk: #E0A33C;
+    --ink: #141414;
+    --line: #DCD8D1;
+    --bg: #F5F3EF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 14px/1.5 -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  header {
+    display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
+    padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 5;
+  }
+  h1 { font-size: 15px; font-weight: 600; margin: 0 12px 0 0; }
+  button, select {
+    font: inherit; padding: 6px 12px; border: 1px solid var(--line);
+    background: #fff; cursor: pointer; border-radius: 0;
+  }
+  button:hover { border-color: #999; }
+  button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .hint { color: #6B6B6B; font-size: 13px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: middle; }
+  #stage { position: relative; margin: 0 auto; max-width: 1600px; }
+  svg { display: block; width: 100%; height: auto; background: #ddd; touch-action: none; }
+  .route { fill: none; stroke-linecap: round; stroke-linejoin: round; cursor: pointer; }
+  .route.car { stroke: var(--car); stroke-width: 5.5; }
+  .route.walk { stroke: var(--walk); stroke-width: 7; stroke-dasharray: 0.1 24; }
+  .route.sel { stroke-width: 8; }
+  .hit { fill: none; stroke: transparent; stroke-width: 26; cursor: pointer; }
+  .pt { fill: #fff; stroke: var(--ink); stroke-width: 2; cursor: grab; }
+  .pt.sel { fill: #41D1FF; }
+  footer { padding: 12px 16px 40px; max-width: 1600px; margin: 0 auto; }
+  textarea {
+    width: 100%; height: 190px; font: 12px/1.45 ui-monospace, Menlo, monospace;
+    border: 1px solid var(--line); padding: 10px; background: #fff;
+  }
+  .row { display: flex; gap: 10px; align-items: center; margin: 10px 0 6px; flex-wrap: wrap; }
+  .ok { color: #1a7f37; }
+  .err { color: #b3261e; }
+</style>
+
+<header>
+  <h1>Маршруты на карте</h1>
+  <select id="routeSel" title="Маршрут"></select>
+  <button id="addMode" title="Кликами добавлять точки в конец выбранного маршрута">+ точки в конец</button>
+  <button id="newCar"><span class="swatch" style="background:var(--car)"></span>новый авто</button>
+  <button id="newWalk"><span class="swatch" style="background:var(--walk)"></span>новый пеший</button>
+  <button id="delRoute">удалить маршрут</button>
+  <button id="undo">отменить (⌘Z)</button>
+  <span class="hint">перетащить точку · двойной клик по линии — добавить точку · двойной клик по точке — удалить · колесо — зум · правая кнопка — панорама</span>
+</header>
+
+<div id="stage">
+  <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+</div>
+
+<footer>
+  <div class="row">
+    <button id="export">Получить код для territory-routes.ts</button>
+    <button id="import">Загрузить код из поля ниже</button>
+    <span id="msg" class="hint"></span>
+  </div>
+  <textarea id="io" spellcheck="false"></textarea>
+  <p class="hint">
+    Экспорт даёт два блока — <code>CAR_ROUTES</code> и <code>WALK_ROUTES</code>. Скопируй их
+    в <code>src/data/territory-routes.ts</code> вместо таких же блоков. Чтобы продолжить
+    правки позже, вставь содержимое файла сюда и нажми «Загрузить код».
+  </p>
+</footer>
+
+<script>
+const MAP_W = 2400, MAP_H = 1344;
+const IMG = '../public/territory/territory-map-clean-2400.jpg';
+
+/* ——— стартовые данные (текущее состояние сайта) ——— */
+let routes = [{"id": "territory-loop", "kind": "car", "points": [[2298, 1126], [2262, 1114], [2240, 1105], [1613, 986], [1483, 954], [1267, 922], [1237, 916], [1215, 916], [1188, 928], [1088, 1027], [1043, 1039], [1006, 1031], [871, 1006], [318, 887], [89, 842], [69, 834], [63, 823], [76, 807], [99, 793], [287, 699], [317, 694], [338, 695], [403, 708], [600, 752], [781, 795], [920, 828], [956, 835], [1023, 849], [1062, 861], [1483, 954]]}, {"id": "anm-entrance", "kind": "car", "points": [[2322, 588], [2300, 586], [2100, 566], [1860, 536], [1800, 534], [1770, 541], [1742, 572], [1726, 655], [1728, 682], [1752, 695], [1823, 704], [2100, 739], [2300, 765], [2316, 767]]}, {"id": "avenue", "kind": "car", "points": [[2340, 20], [2344, 170], [2342, 300], [2334, 400], [2330, 470], [2322, 640], [2318, 751], [2311, 804], [2300, 950], [2291, 1103], [2286, 1261], [2277, 1344]], "fade": true}, {"id": "from-metro", "kind": "walk", "points": [[2400, 408], [2340, 418], [2290, 450], [2278, 600], [2270, 720], [2264, 843], [2250, 980], [2236, 1090], [2218, 1131], [2210, 1230], [2200, 1336]]}, {"id": "anm-entrance", "kind": "walk", "points": [[2272, 601], [2100, 604], [1912, 607], [1836, 609], [1700, 616], [1664, 638], [1643, 700], [1627, 780], [1633, 848], [1664, 920], [1700, 968]]}, {"id": "through-territory", "kind": "walk", "points": [[420, 700], [600, 744], [800, 789], [1000, 835], [1100, 857], [1200, 878], [1260, 890], [1400, 920], [1462, 933], [1603, 962], [1700, 980], [1754, 995], [1880, 1025], [2010, 1055], [2120, 1085], [2175, 1105], [2215, 1130]]}, {"id": "embankment", "kind": "walk", "points": [[0, 782], [100, 752], [200, 718], [300, 686], [370, 664], [428, 645]]}, {"id": "park", "kind": "walk", "points": [[0, 1188], [200, 1191], [450, 1195], [650, 1198], [820, 1202], [900, 1206], [1000, 1214], [1100, 1232], [1180, 1262], [1230, 1300], [1255, 1344]]}];
+
+const svg = document.getElementById('map');
+const NS = 'http://www.w3.org/2000/svg';
+let view = { x: 0, y: 0, w: MAP_W, h: MAP_H };
+let sel = 0, selPt = -1, addMode = false;
+const history = [];
+
+const el = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const snapshot = () => history.push(JSON.stringify(routes));
+const d = pts => pts.map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join(' ');
+
+function applyView() { svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`); }
+
+function fillSelect() {
+  const s = document.getElementById('routeSel');
+  s.innerHTML = '';
+  routes.forEach((r, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = (r.kind === 'car' ? '🚗 ' : '🚶 ') + r.id + ' (' + r.points.length + ')';
+    s.appendChild(o);
+  });
+  s.value = sel;
+}
+
+function draw() {
+  svg.innerHTML = '';
+  svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+  svg.appendChild(el('image', { href: IMG, x: 0, y: 0, width: MAP_W, height: MAP_H }));
+
+  routes.forEach((r, ri) => {
+    const path = el('path', { d: d(r.points), class: 'route ' + r.kind + (ri === sel ? ' sel' : '') });
+    const hit = el('path', { d: d(r.points), class: 'hit' });
+    hit.addEventListener('pointerdown', e => { if (e.button === 0) { sel = ri; selPt = -1; fillSelect(); draw(); } });
+    hit.addEventListener('dblclick', e => { insertPoint(ri, toMap(e)); });
+    svg.appendChild(path); svg.appendChild(hit);
+  });
+
+  const r = routes[sel];
+  if (r) r.points.forEach(([x, y], pi) => {
+    const c = el('circle', { cx: x, cy: y, r: Math.max(4, view.w / 300), class: 'pt' + (pi === selPt ? ' sel' : '') });
+    c.addEventListener('pointerdown', e => startDrag(e, pi));
+    c.addEventListener('dblclick', e => { e.stopPropagation(); snapshot(); r.points.splice(pi, 1); selPt = -1; fillSelect(); draw(); });
+    svg.appendChild(c);
+  });
+}
+
+function toMap(e) {
+  const b = svg.getBoundingClientRect();
+  return [
+    Math.round(view.x + (e.clientX - b.left) / b.width * view.w),
+    Math.round(view.y + (e.clientY - b.top) / b.height * view.h),
+  ];
+}
+
+function insertPoint(ri, pt) {
+  const pts = routes[ri].points;
+  let best = 1, bd = Infinity;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+    const dx = bx - ax, dy = by - ay;
+    const t = Math.max(0, Math.min(1, ((pt[0] - ax) * dx + (pt[1] - ay) * dy) / (dx * dx + dy * dy || 1)));
+    const dist = Math.hypot(pt[0] - (ax + t * dx), pt[1] - (ay + t * dy));
+    if (dist < bd) { bd = dist; best = i; }
+  }
+  snapshot(); pts.splice(best, 0, pt); sel = ri; selPt = best; fillSelect(); draw();
+}
+
+function startDrag(e, pi) {
+  e.stopPropagation(); e.preventDefault();
+  snapshot(); selPt = pi;
+  const move = ev => { routes[sel].points[pi] = toMap(ev); draw(); };
+  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+}
+
+/* зум и панорама */
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const [mx, my] = toMap(e);
+  const k = e.deltaY > 0 ? 1.15 : 1 / 1.15;
+  const w = Math.min(MAP_W, Math.max(200, view.w * k));
+  const h = w * MAP_H / MAP_W;
+  view.x = mx - (mx - view.x) * (w / view.w);
+  view.y = my - (my - view.y) * (h / view.h);
+  view.w = w; view.h = h;
+  applyView(); draw();
+}, { passive: false });
+
+svg.addEventListener('contextmenu', e => e.preventDefault());
+svg.addEventListener('pointerdown', e => {
+  if (e.button === 2) {
+    const start = toMap(e), v0 = { ...view };
+    const move = ev => {
+      const b = svg.getBoundingClientRect();
+      const nx = v0.x + (start[0] - (v0.x + (ev.clientX - b.left) / b.width * v0.w));
+      const ny = v0.y + (start[1] - (v0.y + (ev.clientY - b.top) / b.height * v0.h));
+      view.x = nx; view.y = ny; applyView();
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); draw(); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    return;
+  }
+  if (e.button === 0 && addMode) { snapshot(); routes[sel].points.push(toMap(e)); fillSelect(); draw(); }
+});
+
+/* панель */
+document.getElementById('routeSel').addEventListener('change', e => { sel = +e.target.value; selPt = -1; draw(); });
+document.getElementById('addMode').addEventListener('click', e => { addMode = !addMode; e.target.classList.toggle('on', addMode); });
+const addRoute = kind => {
+  snapshot();
+  const n = routes.filter(r => r.kind === kind).length + 1;
+  routes.push({ id: (kind === 'car' ? 'car-' : 'walk-') + n, kind, points: [] });
+  sel = routes.length - 1; addMode = true;
+  document.getElementById('addMode').classList.add('on');
+  fillSelect(); draw();
+};
+document.getElementById('newCar').addEventListener('click', () => addRoute('car'));
+document.getElementById('newWalk').addEventListener('click', () => addRoute('walk'));
+document.getElementById('delRoute').addEventListener('click', () => {
+  if (!routes[sel] || !confirm('Удалить маршрут «' + routes[sel].id + '»?')) return;
+  snapshot(); routes.splice(sel, 1); sel = 0; fillSelect(); draw();
+});
+document.getElementById('undo').addEventListener('click', undo);
+function undo() { const s = history.pop(); if (!s) return; routes = JSON.parse(s); sel = Math.min(sel, routes.length - 1); fillSelect(); draw(); }
+window.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); }
+  if ((e.key === 'Backspace' || e.key === 'Delete') && selPt >= 0) {
+    e.preventDefault(); snapshot(); routes[sel].points.splice(selPt, 1); selPt = -1; fillSelect(); draw();
+  }
+});
+
+/* экспорт / импорт */
+const fmt = r => `  { id: '${r.id}'${r.fade ? ', fade: true' : ''}, points: [${r.points.map(p => '[' + p[0] + ', ' + p[1] + ']').join(', ')}] },`;
+document.getElementById('export').addEventListener('click', () => {
+  const car = routes.filter(r => r.kind === 'car').map(fmt).join('\n');
+  const walk = routes.filter(r => r.kind === 'walk').map(fmt).join('\n');
+  document.getElementById('io').value =
+    'export const CAR_ROUTES: Route[] = [\n' + car + '\n];\n\n' +
+    'export const WALK_ROUTES: Route[] = [\n' + walk + '\n];\n';
+  msg('Скопируй и вставь оба блока в src/data/territory-routes.ts', 'ok');
+});
+document.getElementById('import').addEventListener('click', () => {
+  const t = document.getElementById('io').value;
+  try {
+    const grab = (name, kind) => {
+      const i = t.indexOf(name);
+      if (i < 0) return [];
+      const from = t.indexOf('[', i);
+      let to = t.indexOf('\n];', from);
+      if (to < 0) to = t.length;
+      const body = t.slice(from, to);
+      return [...body.matchAll(/\{\s*id:\s*'([^']+)'([^}]*?)points:\s*\[([\s\S]*?)\]\s*\}/g)].map(x => ({
+        id: x[1], kind, fade: /fade:\s*true/.test(x[2]),
+        points: [...x[3].matchAll(/\[\s*(-?\d+)\s*,\s*(-?\d+)\s*\]/g)].map(q => [+q[1], +q[2]]),
+      }));
+    };
+    const next = [...grab('CAR_ROUTES', 'car'), ...grab('WALK_ROUTES', 'walk')];
+    if (!next.length) throw new Error('не нашёл маршрутов');
+    snapshot(); routes = next; sel = 0; fillSelect(); draw();
+    msg('Загружено маршрутов: ' + next.length, 'ok');
+  } catch (err) { msg('Не разобрал код: ' + err.message, 'err'); }
+});
+function msg(text, cls) { const m = document.getElementById('msg'); m.textContent = text; m.className = cls || 'hint'; }
+
+fillSelect(); draw();
+</script>
