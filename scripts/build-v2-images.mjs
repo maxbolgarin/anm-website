@@ -69,6 +69,9 @@ const SOURCES = {
   'territory-aerial-4':  'images/home/aerial-20_4.jpg',
   'fidel-brickwork':  'fidel/fidel-facade-perspective.jpg',
   'anm-meeting-room': 'abk/abk-meeting-room-crop.jpg',
+  // Corner view of the whole complex — the high-resolution replacement for the
+  // old 1200–1920 px aerials (territory-aerial, -2, -3, territory-drone).
+  'anm-corner':       'New photos/angle_road_4.jpg',
 };
 
 /**
@@ -150,6 +153,14 @@ const TONE_OVERRIDES = {
   // contrast of a photograph, so it is cancelled out here.
   '/history/planning to develop warm.png':
     { saturation: 0.69, contrast: 0.83, brightness: 1.11 },
+  // Graded by hand before it reached the repo — this cancels the automatic
+  // plan (auto sat 1.209) so the frame is only resized, never re-graded.
+  '/New photos/angle_road_4.jpg':
+    { saturation: 0.827 },
+  // Hazy autumn frame: measures inside the band, so the automatic plan leaves
+  // it flat. Given back some colour and bite by hand.
+  '/history/bridge-2023.jpg':
+    { saturation: 1.197, contrast: 1.09, brightness: 1.03, warmth: 1.05 },
   '/history/вид слева.JPG':
     { saturation: 0.83, contrast: 0.95, brightness: 1.00, warmth: 1.12 },
 };

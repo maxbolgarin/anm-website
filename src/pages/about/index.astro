@@ -98,14 +98,16 @@ const t = {
   ],
 };
 
-const timelineImages: { src: string; focus?: string }[] = [
+// `drawing` marks line art on white paper: in the dark theme it is taken
+// down further than a photograph, which would otherwise glare.
+const timelineImages: { src: string; focus?: string; drawing?: boolean }[] = [
   { src: '/history/3D_Isometric_Map_In_a_vintage_industrial_style_a_large_textile_Z2ehCCb2.png', focus: '50% 64%' },
   { src: '/history/3D_Isometric_Map_A_large_brick_building_is_undergoing_demolition.png' },
   { src: '/history/3D_Isometric_Map_MoUcVrn8.png' },
   { src: '/history/_DSC3708.jpg' },
   { src: '/history/3D_Isometric_Map_In_a_architectural_visualization_style_this_7tyc4192.png' },
   { src: '/history/вид слева.JPG' },
-  { src: '/history/planning to develop warm.png' },
+  { src: '/history/planning to develop warm.png', drawing: true },
   { src: '/history/bridge-2023.jpg' },
 ];
 
@@ -162,7 +164,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={t.title} description={t.description} ogImage="/images/v2/territory-aerial.jpg" jsonLd={jsonLd}>
+<BaseLayout title={t.title} description={t.description} ogImage="/images/v2/anm-corner.jpg" jsonLd={jsonLd}>
   <PageHeader
     breadcrumbs={t.crumbs}
     eyebrow={t.eyebrow}
@@ -177,9 +179,9 @@ const jsonLd = [
     </p>
   </PageHeader>
 
-  <figure class="about-media container-wide figure" data-reveal>
+  <figure class="about-media container figure" data-reveal>
     <div class="about-media__frame">
-      <Img name="territory-aerial" alt={t.alt} sizes="100vw" loading="eager" fetchpriority="high" />
+      <Img name="anm-corner" alt={t.alt} sizes="100vw" loading="eager" fetchpriority="high" />
     </div>
     <figcaption class="figure__caption">{t.caption}</figcaption>
   </figure>
@@ -222,7 +224,7 @@ const jsonLd = [
         ))}
       </dl>
     </div>
-    <div class="container-wide city__map">
+    <div class="container city__map">
       <InteractiveMapIsland markers={mapMarkers} center={{ lat: 59.9010, lng: 30.4295 }} zoom={15} height="520px" />
     </div>
     <div style="padding-top: clamp(3rem, 6vw, 5rem)">
@@ -248,7 +250,7 @@ const jsonLd = [
           <li class="timeline__item" data-reveal style={`z-index: ${t.events.length - i}`}>
             <article class="timeline__card">
               <div class="timeline__media" style={timelineImages[i]?.focus ? `--focus: ${timelineImages[i].focus}` : undefined}>
-                <Img src={timelineImages[i].src} alt={e.title} sizes="(min-width: 1024px) 38vw, 100vw" />
+                <Img src={timelineImages[i].src} alt={e.title} class={timelineImages[i].drawing ? 'is-drawing' : undefined} sizes="(min-width: 1024px) 38vw, 100vw" />
               </div>
               <span class="timeline__year">{e.year}</span>
               <h3 class="timeline__title">{e.title}</h3>
@@ -288,6 +290,11 @@ const jsonLd = [
     color: var(--color-text-primary);
   }
 
+  /* .figure resets the margin, which cancels the container's centring. */
+  .about-media {
+    margin-inline: auto;
+  }
+
   .about-media__frame {
     aspect-ratio: 21 / 9;
     overflow: hidden;
@@ -297,6 +304,8 @@ const jsonLd = [
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* Pulled down inside the 21:9 frame so the parking apron stays in shot. */
+    object-position: 50% 70%;
   }
 
   .about-intro__grid {

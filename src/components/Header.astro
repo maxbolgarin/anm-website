@@ -91,6 +91,14 @@ const isActive = (item: { href: string; children?: { href: string }[] }) =>
         <a href={withBase(enPath)} hreflang="en" lang="en" class:list={['header__lang-link', { 'header__lang-link--active': isEn }]}>EN</a>
       </div>
 
+      <button
+        type="button"
+        class="header__theme"
+        id="theme-toggle"
+        aria-label={isEn ? 'Switch between light and dark' : 'Переключить светлую и тёмную тему'}
+        aria-pressed="false"
+      ><svg class="icon-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z"/></svg><svg class="icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path d="M8 1v1.6M8 13.4V15M15 8h-1.6M2.6 8H1M12.9 3.1l-1.1 1.1M4.2 11.8l-1.1 1.1M12.9 12.9l-1.1-1.1M4.2 4.2 3.1 3.1"/></svg></button>
+
       <button class="header__burger" aria-label={isEn ? 'Open menu' : 'Открыть меню'} aria-expanded="false" aria-controls="mobile-menu" id="burger-btn">
         <span></span>
         <span></span>
@@ -124,6 +132,7 @@ const isActive = (item: { href: string; children?: { href: string }[] }) =>
           <a href={withBase(ruPath)} class:list={['header__mobile-lang-link', { 'is-active': !isEn }]}>Русский</a>
           <a href={withBase(enPath)} class:list={['header__mobile-lang-link', { 'is-active': isEn }]}>English</a>
         </div>
+        <button type="button" class="header__mobile-theme" data-theme-toggle><svg class="icon-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z"/></svg><svg class="icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path d="M8 1v1.6M8 13.4V15M15 8h-1.6M2.6 8H1M12.9 3.1l-1.1 1.1M4.2 11.8l-1.1 1.1M12.9 12.9l-1.1-1.1M4.2 4.2 3.1 3.1"/></svg><span class="header__mobile-theme-dark">{isEn ? 'Dark theme' : 'Тёмная тема'}</span><span class="header__mobile-theme-light">{isEn ? 'Light theme' : 'Светлая тема'}</span></button>
       </div>
     </div>
   </div>
@@ -532,5 +541,27 @@ const isActive = (item: { href: string; children?: { href: string }[] }) =>
   if (isOverlay && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     header?.addEventListener('mouseenter', () => header.classList.add('header--solid'));
     header?.addEventListener('mouseleave', () => { if (window.scrollY <= 24) header.classList.remove('header--solid'); });
+  }
+
+  // ── Light / dark theme ──
+  // The attribute is already set by the inline bootstrap in BaseLayout;
+  // this only flips it and records the choice.
+  {
+    const root = document.documentElement;
+    const buttons = document.querySelectorAll('#theme-toggle, [data-theme-toggle]');
+    const sync = () => {
+      const dark = root.getAttribute('data-theme') === 'dark';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(dark)));
+    };
+    sync();
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const dark = root.getAttribute('data-theme') === 'dark';
+        if (dark) root.removeAttribute('data-theme');
+        else root.setAttribute('data-theme', 'dark');
+        try { localStorage.setItem('anm-theme', dark ? 'light' : 'dark'); } catch (e) { /* storage blocked */ }
+        sync();
+      })
+    );
   }
 </script>

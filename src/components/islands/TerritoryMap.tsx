@@ -21,6 +21,8 @@ interface FacilityPin {
   category: 'food' | 'fitness' | 'parking' | 'admin' | 'utility' | 'leisure' | 'transport';
   /** Optional rotation in degrees for directional icons */
   rotation?: number;
+  /** Locale-less path: a label with one becomes a link to that page. */
+  href?: string;
 }
 
 // --- SVG icon paths (Material Symbols style, 24x24 viewBox) ---
@@ -80,8 +82,8 @@ const facilities: FacilityPin[] = [
 
 
   // === Building labels (no icon, text only) ===
-  { id: 'label-fidel',    label: 'БЦ Фидель',        icon: '',               x: 36, y: 33, building: 1, category: 'admin' },
-  { id: 'label-anm',      label: 'БЦ АНМ',           icon: '',               x: 65, y: 29, building: 2, category: 'admin' },
+  { id: 'label-fidel',    label: 'БЦ Фидель',        icon: '',               x: 36, y: 33, building: 1, category: 'admin', href: '/buildings/fidel/' },
+  { id: 'label-anm',      label: 'БЦ АНМ',           icon: '',               x: 65, y: 29, building: 2, category: 'admin', href: '/buildings/anm/' },
 
   // === Second walking zone ===
   { id: 'walk-south',     label: 'Прогулочная зона',  icon: ICONS.walk,       x: 43, y: 89, building: 0, category: 'fitness' },
@@ -319,9 +321,9 @@ export default function TerritoryMap({ locale = 'ru' }: Props) {
           style={{
             padding: '9px 16px',
             borderRadius: 0,
-            border: `1px solid ${!activeCategory ? '#141414' : '#CFCBC4'}`,
-            background: !activeCategory ? '#141414' : 'transparent',
-            color: !activeCategory ? '#fff' : '#141414',
+            border: `1px solid ${!activeCategory ? 'var(--color-ink)' : 'var(--color-line-strong)'}`,
+            background: !activeCategory ? 'var(--color-ink)' : 'transparent',
+            color: !activeCategory ? 'var(--color-surface-white)' : 'var(--color-text-primary)',
             fontSize: '13px',
             fontWeight: 500,
             cursor: 'pointer',
@@ -341,9 +343,9 @@ export default function TerritoryMap({ locale = 'ru' }: Props) {
               style={{
                 padding: '9px 16px',
                 borderRadius: 0,
-                border: `1px solid ${isActive ? c.border : '#CFCBC4'}`,
+                border: `1px solid ${isActive ? c.border : 'var(--color-line-strong)'}`,
                 background: isActive ? c.bg : 'transparent',
-                color: isActive ? c.icon : '#141414',
+                color: isActive ? c.icon : 'var(--color-text-primary)',
                 fontSize: '13px',
                 fontWeight: 500,
                 cursor: 'pointer',
@@ -522,33 +524,42 @@ export default function TerritoryMap({ locale = 'ru' }: Props) {
           const isActive = activePin === pin.id;
 
           if (isLabel) {
-            // Building number labels
+            // Building labels. With an href they are links to that building's
+            // page; the class carries the hover and the dark theme's colours,
+            // which inline styles could not be overridden for.
+            const labelStyle = {
+              position: 'absolute' as const,
+              left: `${pin.x}%`,
+              top: `${pin.y}%`,
+              transform: 'translate(-50%, -50%)',
+              padding: '6px 14px',
+              borderRadius: 0,
+              fontSize: '13px',
+              fontWeight: 500,
+              whiteSpace: 'nowrap' as const,
+              fontFamily: 'inherit',
+              border: `1.5px solid ${colors.border}`,
+              letterSpacing: '0.02em',
+              zIndex: 5,
+              opacity: activeCategory ? 0.5 : 1,
+              transition: 'opacity 250ms ease-out',
+            };
+
+            if (pin.href) {
+              return (
+                <a
+                  key={pin.id}
+                  href={withBase((isEn ? '/en' : '') + pin.href)}
+                  className="map-label map-label--link"
+                  style={labelStyle}
+                >
+                  {pin.label}
+                </a>
+              );
+            }
+
             return (
-              <div
-                key={pin.id}
-                style={{
-                  position: 'absolute',
-                  left: `${pin.x}%`,
-                  top: `${pin.y}%`,
-                  transform: 'translate(-50%, -50%)',
-                  background: 'rgba(255,255,255,0.92)',
-                  backdropFilter: 'blur(4px)',
-                  padding: '6px 14px',
-                  borderRadius: 0,
-                  fontSize: '13px',
-                  fontWeight: 500,
-                  color: '#3F4F55',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-                  pointerEvents: 'none',
-                  whiteSpace: 'nowrap',
-                  fontFamily: 'inherit',
-                  border: `1.5px solid ${colors.border}`,
-                  letterSpacing: '0.02em',
-                  zIndex: 5,
-                  opacity: activeCategory ? 0.5 : 1,
-                  transition: 'opacity 250ms ease-out',
-                }}
-              >
+              <div key={pin.id} className="map-label" style={labelStyle}>
                 {pin.label}
               </div>
             );

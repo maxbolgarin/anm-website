@@ -167,14 +167,15 @@ const orgJsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(item)} />
   ))}
 
-  <!-- TEMPORARY: dark preview, only with ?dark[=wine|slate] in the URL. Remove with public/dark-preview.css. -->
-  <script is:inline define:vars={{ darkHref: withBase('/dark-preview.css') + '?v=4' }}>
+  <!-- Theme: applied before first paint so a dark reload never flashes white.
+       The switch lives in the header; the choice is kept per browser. -->
+  <script is:inline>
     {
-      const m = location.search.match(/[?&]dark(?:=([a-z]+))?/);
-      if (m) {
-        document.documentElement.setAttribute('data-dark', m[1] || 'ink');
-        document.write('<link rel="stylesheet" href="' + darkHref + '">');
-      }
+      try {
+        if (localStorage.getItem('anm-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) { /* storage blocked — stay light */ }
     }
   </script>
 </head>
